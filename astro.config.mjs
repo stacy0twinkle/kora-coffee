@@ -1,9 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Static output for Cloudflare Pages: build command `npm run build`, output directory `dist`.
+// Static output: build command `npm run build`, output directory `dist`.
+// Works on Cloudflare Pages and Render. SITE_URL sets the canonical address.
 export default defineConfig({
-  site: 'https://kora-coffee.pages.dev',
+  site: process.env.SITE_URL || 'https://kora-coffee.onrender.com',
   output: 'static',
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'auto' },
