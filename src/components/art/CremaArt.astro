@@ -1,0 +1,96 @@
+---
+/**
+ * Macro espresso crema, seen from above inside a dark ceramic cup.
+ * Pure SVG (built at compile time); swap for a photograph by passing `src`.
+ */
+interface Props { src?: string; alt?: string }
+const { src, alt = 'Close-up of golden espresso crema swirling in a dark ceramic cup' } = Astro.props;
+
+const cx = 800, cy = 600, squash = 0.78;
+function spiral(turns: number, r0: number, r1: number, phase: number, wobble = 0) {
+  const steps = Math.round(turns * 120);
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = phase + t * turns * Math.PI * 2;
+    const r = (r0 + (r1 - r0) * Math.pow(t, 0.9)) * (1 + wobble * Math.sin(a * 2.5));
+    pts.push(`${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r * squash).toFixed(1)}`);
+  }
+  return `M${pts.join(' L')}`;
+}
+const light = [spiral(3.2, 10, 560, 0, 0.04), spiral(2.6, 40, 600, 2.1, 0.06), spiral(2.2, 80, 520, 4.3, 0.05)];
+const dark = [spiral(3.0, 30, 600, 1.0, 0.05), spiral(2.4, 60, 560, 3.2, 0.07)];
+const fine = [spiral(3.6, 20, 600, 0.5, 0.03), spiral(3.4, 20, 600, 3.6, 0.03), spiral(2.8, 50, 600, 5.4, 0.08)];
+---
+{src ? (
+  <img src={src} alt={alt} class="crema-img" fetchpriority="high" />
+) : (
+  <svg class="crema-svg" viewBox="0 0 1600 1100" preserveAspectRatio="xMidYMid slice" role="img" aria-label={alt}>
+    <defs>
+      <radialGradient id="cr-ambient" cx="50%" cy="56%" r="60%">
+        <stop offset="0" stop-color="#4a2c18" stop-opacity="0.9" />
+        <stop offset="1" stop-color="#18110D" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="cr-ceramic" cx="45%" cy="40%" r="65%">
+        <stop offset="0.7" stop-color="#2a201a" />
+        <stop offset="1" stop-color="#0c0806" />
+      </radialGradient>
+      <radialGradient id="cr-crema" cx="48%" cy="46%" r="58%">
+        <stop offset="0" stop-color="#c98d55" />
+        <stop offset="0.28" stop-color="#b8763f" />
+        <stop offset="0.58" stop-color="#8c4f25" />
+        <stop offset="0.82" stop-color="#5b2f15" />
+        <stop offset="1" stop-color="#2a150a" />
+      </radialGradient>
+      <radialGradient id="cr-spec" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff4e2" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#fff4e2" stop-opacity="0" />
+      </radialGradient>
+      <clipPath id="cr-clip"><ellipse cx={cx} cy={cy} rx="620" ry={620 * squash} /></clipPath>
+      <filter id="cr-warp" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0045 0.007" numOctaves="2" seed="11" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="110" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feGaussianBlur in="d" stdDeviation="7" />
+      </filter>
+      <filter id="cr-warp-fine" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="4" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="80" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feGaussianBlur in="d" stdDeviation="2.4" />
+      </filter>
+      <filter id="cr-speckle" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="3" />
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.88  0 0 0 0 0.7  2.4 0 0 0 -1.25" />
+      </filter>
+      <filter id="cr-soft"><feGaussianBlur stdDeviation="40" /></filter>
+    </defs>
+
+    <rect width="1600" height="1100" fill="#18110D" />
+    <rect width="1600" height="1100" fill="url(#cr-ambient)" />
+
+    <!-- cup -->
+    <ellipse cx={cx} cy={cy + 30} rx="760" ry={760 * squash} fill="#000" opacity="0.5" filter="url(#cr-soft)" />
+    <ellipse cx={cx} cy={cy} rx="700" ry={700 * squash} fill="url(#cr-ceramic)" />
+    <ellipse cx={cx} cy={cy} rx="690" ry={690 * squash} fill="none" stroke="#fff3e4" stroke-opacity="0.09" stroke-width="3" />
+    <ellipse cx={cx} cy={cy} rx="640" ry={640 * squash} fill="#120b07" />
+
+    <!-- crema -->
+    <g clip-path="url(#cr-clip)">
+      <ellipse cx={cx} cy={cy} rx="620" ry={620 * squash} fill="url(#cr-crema)" />
+      <g filter="url(#cr-warp)" fill="none" stroke-linecap="round">
+        {dark.map((d) => <path d={d} stroke="#4a230f" stroke-opacity="0.55" stroke-width="34" />)}
+        {light.map((d) => <path d={d} stroke="#f1c58f" stroke-opacity="0.42" stroke-width="22" />)}
+      </g>
+      <g filter="url(#cr-warp-fine)" fill="none" stroke-linecap="round">
+        {fine.map((d) => <path d={d} stroke="#ffe2b8" stroke-opacity="0.16" stroke-width="2.5" />)}
+      </g>
+      <rect x="160" y="80" width="1280" height="1040" filter="url(#cr-speckle)" opacity="0.16" />
+      <!-- inner edge shadow -->
+      <ellipse cx={cx} cy={cy} rx="620" ry={620 * squash} fill="none" stroke="#1b0d05" stroke-opacity="0.75" stroke-width="70" filter="url(#cr-soft)" />
+      <!-- studio light reflection -->
+      <ellipse cx={cx - 210} cy={cy - 220} rx="190" ry="60" fill="url(#cr-spec)" transform={`rotate(-14 ${cx - 210} ${cy - 220})`} />
+    </g>
+  </svg>
+)}
+<style>
+  .crema-svg, .crema-img { width: 100%; height: 100%; object-fit: cover; }
+</style>

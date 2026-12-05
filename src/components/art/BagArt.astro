@@ -1,0 +1,58 @@
+---
+/** Stand-up roast pouch. Pass `src` to swap in a product photograph. */
+interface Props {
+  variant: 'kraft' | 'black' | 'oat';
+  name: string;
+  label: string;
+  src?: string;
+}
+const { variant, name, label, src } = Astro.props;
+const palettes = {
+  kraft: { bag: '#b88a5d', bagDark: '#8c623c', crimp: '#a37548', labelBg: '#fdfbf7', ink: '#18110D', accent: '#b58563' },
+  black: { bag: '#2a221d', bagDark: '#120d0a', crimp: '#1c1612', labelBg: '#c89d7c', ink: '#18110D', accent: '#18110D' },
+  oat:   { bag: '#e9dece', bagDark: '#c7b6a1', crimp: '#d8cab6', labelBg: '#18110D', ink: '#f5efe8', accent: '#c89d7c' },
+}[variant];
+const id = `bag-${variant}`;
+const words = name.split(' ');
+const line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+const line2 = words.slice(Math.ceil(words.length / 2)).join(' ');
+---
+{src ? (
+  <img src={src} alt={label} class="bag-img" loading="lazy" decoding="async" />
+) : (
+<svg class="bag-svg" viewBox="0 0 300 400" role="img" aria-label={label}>
+  <defs>
+    <linearGradient id={`${id}-shade`} x1="0" x2="1">
+      <stop offset="0" stop-color={palettes.bagDark} />
+      <stop offset="0.16" stop-color={palettes.bag} />
+      <stop offset="0.62" stop-color={palettes.bag} />
+      <stop offset="1" stop-color={palettes.bagDark} />
+    </linearGradient>
+    <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.14" />
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <filter id={`${id}-blur`}><feGaussianBlur stdDeviation="10" /></filter>
+  </defs>
+  <ellipse cx="150" cy="384" rx="118" ry="12" fill="#000" opacity="0.45" filter={`url(#${id}-blur)`} />
+  <path d="M58 44 L242 44 L252 352 Q254 376 230 378 L70 378 Q46 376 48 352 Z" fill={`url(#${id}-shade)`} />
+  <path d="M58 44 L242 44 L252 352 Q254 376 230 378 L70 378 Q46 376 48 352 Z" fill={`url(#${id}-sheen)`} />
+  <rect x="56" y="30" width="188" height="24" rx="3" fill={palettes.crimp} />
+  <path d="M60 36 H240 M60 42 H240 M60 48 H240" stroke="#000" stroke-opacity="0.18" stroke-width="1" />
+  <circle cx="150" cy="96" r="9" fill={palettes.bagDark} />
+  <circle cx="150" cy="96" r="4" fill={palettes.bag} />
+  <!-- label -->
+  <rect x="84" y="150" width="132" height="168" rx="2" fill={palettes.labelBg} />
+  <g fill={palettes.ink} text-anchor="middle" aria-hidden="true">
+    <text x="150" y="186" font-family="Playfair Display Variable, Georgia, serif" font-size="22" letter-spacing="5">KORA</text>
+    <line x1="126" y1="198" x2="174" y2="198" stroke={palettes.ink} stroke-opacity="0.5" />
+    <text x="150" y="228" font-family="Playfair Display Variable, Georgia, serif" font-style="italic" font-size="14">{line1}</text>
+    <text x="150" y="246" font-family="Playfair Display Variable, Georgia, serif" font-style="italic" font-size="14">{line2}</text>
+    <text x="150" y="300" font-family="Plus Jakarta Sans Variable, sans-serif" font-size="8" letter-spacing="2.4">12 OZ · 340 G</text>
+  </g>
+  <circle cx="150" cy="268" r="7" fill="none" stroke={palettes.ink} stroke-opacity="0.6" />
+</svg>
+)}
+<style>
+  .bag-svg, .bag-img { width: 100%; height: auto; }
+</style>

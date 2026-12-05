@@ -1,0 +1,50 @@
+---
+/** Traveler coffee box with cups. Pass `src` to use a photograph. */
+interface Props { src?: string; label?: string }
+const { src, label = 'A 96 oz Kora traveler coffee box beside two takeaway cups and a pastry platter' } = Astro.props;
+---
+{src ? (
+  <img src={src} alt={label} class="trav-img" loading="lazy" decoding="async" />
+) : (
+<svg class="trav-svg" viewBox="0 0 520 400" role="img" aria-label={label}>
+  <defs>
+    <filter id="tr-blur"><feGaussianBlur stdDeviation="12" /></filter>
+    <linearGradient id="tr-front" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c89a6c" /><stop offset="1" stop-color="#a87b50" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="260" cy="368" rx="230" ry="18" fill="#18110D" opacity="0.35" filter="url(#tr-blur)" />
+  <!-- platter -->
+  <ellipse cx="380" cy="352" rx="120" ry="22" fill="#efe6da" />
+  <ellipse cx="380" cy="348" rx="108" ry="17" fill="#f8f2ea" />
+  <g>
+    <path d="M318 344 q20 -30 46 -6 q-22 16 -46 6z" fill="#c58a4a" />
+    <path d="M324 340 q18 -18 34 -4" stroke="#8a5528" stroke-width="2" fill="none" />
+    <circle cx="392" cy="336" r="16" fill="#d9a15e" /><circle cx="392" cy="336" r="6" fill="#b07032" />
+    <rect x="420" y="322" width="38" height="22" rx="4" fill="#c99b66" /><rect x="420" y="322" width="38" height="6" rx="3" fill="#f3e4cc" />
+  </g>
+  <!-- box: side -->
+  <path d="M250 112 L300 86 L300 316 L250 342 Z" fill="#8f6440" />
+  <!-- top -->
+  <path d="M72 112 L250 112 L300 86 L124 86 Z" fill="#d6ab7d" />
+  <!-- handle -->
+  <path d="M150 99 Q186 54 224 99" stroke="#a37548" stroke-width="14" fill="none" stroke-linecap="round" />
+  <!-- front -->
+  <rect x="72" y="112" width="178" height="230" fill="url(#tr-front)" />
+  <rect x="94" y="160" width="134" height="92" fill="#18110D" />
+  <text x="161" y="198" text-anchor="middle" fill="#f5efe8" font-family="Playfair Display Variable, Georgia, serif" font-size="20" letter-spacing="5">KORA</text>
+  <text x="161" y="226" text-anchor="middle" fill="#c89d7c" font-family="Plus Jakarta Sans Variable, sans-serif" font-size="8.5" letter-spacing="1.6">TRAVELER · 96 OZ</text>
+  <!-- spout -->
+  <rect x="88" y="300" width="22" height="26" rx="4" fill="#2a1d15" />
+  <rect x="84" y="296" width="30" height="8" rx="3" fill="#3b2a1f" />
+  <!-- cups -->
+  <g transform="translate(18 0)">
+    <path d="M20 250 L70 250 L64 344 Q63 350 57 350 L33 350 Q27 350 26 344 Z" fill="#221a15" />
+    <rect x="16" y="240" width="58" height="12" rx="4" fill="#2f2620" />
+    <rect x="25" y="280" width="40" height="30" fill="#c89d7c" />
+  </g>
+</svg>
+)}
+<style>
+  .trav-svg, .trav-img { width: 100%; height: auto; }
+</style>

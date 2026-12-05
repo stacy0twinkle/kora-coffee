@@ -1,0 +1,133 @@
+---
+/**
+ * Studio drink renders for the signature band. Pure SVG stand-ins;
+ * pass `src` to use a photograph instead.
+ */
+interface Props {
+  variant: 'cortado' | 'coldbrew' | 'matcha';
+  label: string;
+  src?: string;
+}
+const { variant, label, src } = Astro.props;
+const p = `dk-${variant}`;
+---
+{src ? (
+  <img src={src} alt={label} class="drink-img" loading="lazy" decoding="async" />
+) : (
+<svg class="drink-svg" viewBox="0 0 320 440" role="img" aria-label={label}>
+  <defs>
+    <filter id={`${p}-blur`}><feGaussianBlur stdDeviation="9" /></filter>
+    <filter id={`${p}-soft`}><feGaussianBlur stdDeviation="2.2" /></filter>
+    <linearGradient id={`${p}-glass`} x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.32" />
+      <stop offset="0.18" stop-color="#fff" stop-opacity="0.06" />
+      <stop offset="0.8" stop-color="#fff" stop-opacity="0.04" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0.24" />
+    </linearGradient>
+    {variant === 'cortado' && (
+      <linearGradient id={`${p}-liquid`} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#2a150a" />
+        <stop offset="0.35" stop-color="#5a3018" />
+        <stop offset="0.62" stop-color="#a06a40" />
+        <stop offset="0.82" stop-color="#d9b48a" />
+        <stop offset="1" stop-color="#f0dcc0" />
+      </linearGradient>
+    )}
+    {variant === 'coldbrew' && (
+      <linearGradient id={`${p}-liquid`} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#140904" />
+        <stop offset="0.55" stop-color="#2e170a" />
+        <stop offset="0.72" stop-color="#5a3219" />
+        <stop offset="0.8" stop-color="#cdb08c" />
+        <stop offset="1" stop-color="#f4e7d2" />
+      </linearGradient>
+    )}
+    {variant === 'matcha' && (
+      <linearGradient id={`${p}-liquid`} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#efe8d9" />
+        <stop offset="0.3" stop-color="#e6e2c8" />
+        <stop offset="0.44" stop-color="#a9bf64" />
+        <stop offset="0.7" stop-color="#7f9a36" />
+        <stop offset="1" stop-color="#62802a" />
+      </linearGradient>
+    )}
+  </defs>
+
+  <!-- floor shadow -->
+  <ellipse cx="160" cy="418" rx="104" ry="13" fill="#18110D" opacity="0.38" filter={`url(#${p}-blur)`} />
+
+  {variant === 'cortado' && (
+    <g>
+      <!-- saucer -->
+      <ellipse cx="160" cy="404" rx="128" ry="20" fill="#1e1814" />
+      <ellipse cx="160" cy="400" rx="122" ry="16" fill="#2b231e" />
+      <ellipse cx="160" cy="398" rx="70" ry="9" fill="#18110D" opacity="0.6" />
+      <!-- liquid -->
+      <path d="M98 218 L222 218 L214 384 Q213 394 202 394 L118 394 Q107 394 106 384 Z" fill={`url(#${p}-liquid)`} />
+      <ellipse cx="160" cy="218" rx="62" ry="11" fill="#f2e1c7" />
+      <!-- latte art heart -->
+      <path d="M160 226 C 146 218, 140 210, 148 206 C 154 203, 159 207, 160 211 C 161 207, 166 203, 172 206 C 180 210, 174 218, 160 226 Z" fill="#a0683d" opacity="0.85" />
+      <!-- glass -->
+      <path d="M92 196 L228 196 L218 388 Q216 404 200 404 L120 404 Q104 404 102 388 Z" fill={`url(#${p}-glass)`} stroke="#fff" stroke-opacity="0.38" stroke-width="2" />
+      <ellipse cx="160" cy="196" rx="68" ry="11" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2" />
+      <path d="M104 214 L112 380" stroke="#fff" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" filter={`url(#${p}-soft)`} />
+      <!-- cardamom pods -->
+      <g transform="translate(248 382) rotate(-24)"><ellipse rx="13" ry="7" fill="#8fa05a" /><path d="M-11 0 H11" stroke="#6e7f40" stroke-width="1.4" /></g>
+      <g transform="translate(270 394) rotate(12)"><ellipse rx="11" ry="6" fill="#7e9150" /><path d="M-9 0 H9" stroke="#617236" stroke-width="1.2" /></g>
+    </g>
+  )}
+
+  {variant === 'coldbrew' && (
+    <g>
+      <path d="M96 146 L224 146 L216 398 Q215 408 204 408 L116 408 Q105 408 104 398 Z" fill={`url(#${p}-liquid)`} />
+      <!-- vanilla cream cascading -->
+      <g filter={`url(#${p}-soft)`} fill="none" stroke="#efdfc6" stroke-linecap="round">
+        <path d="M120 212 C 128 250, 112 270, 124 312" stroke-width="7" opacity="0.55" />
+        <path d="M168 214 C 160 246, 182 262, 170 300 S 176 330, 172 346" stroke-width="5" opacity="0.5" />
+        <path d="M200 210 C 206 236, 194 250, 202 276" stroke-width="6" opacity="0.45" />
+      </g>
+      <!-- ice -->
+      <g fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.32" stroke-width="1.5">
+        <rect x="114" y="236" width="44" height="40" rx="7" transform="rotate(-10 136 256)" />
+        <rect x="164" y="268" width="42" height="38" rx="7" transform="rotate(14 185 287)" />
+        <rect x="122" y="314" width="40" height="36" rx="7" transform="rotate(6 142 332)" />
+      </g>
+      <ellipse cx="160" cy="146" rx="64" ry="10" fill="#f6ebda" />
+      <!-- glass -->
+      <path d="M88 116 L232 116 L222 404 Q220 420 204 420 L116 420 Q100 420 98 404 Z" fill={`url(#${p}-glass)`} stroke="#fff" stroke-opacity="0.38" stroke-width="2" />
+      <ellipse cx="160" cy="116" rx="72" ry="11" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2" />
+      <path d="M100 136 L110 396" stroke="#fff" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" filter={`url(#${p}-soft)`} />
+      <!-- vanilla pod -->
+      <path d="M236 414 C 252 380, 270 360, 300 350" stroke="#2a170c" stroke-width="5" fill="none" stroke-linecap="round" />
+    </g>
+  )}
+
+  {variant === 'matcha' && (
+    <g>
+      <path d="M96 156 L224 156 L216 398 Q215 408 204 408 L116 408 Q105 408 104 398 Z" fill={`url(#${p}-liquid)`} />
+      <g filter={`url(#${p}-soft)`} fill="none" stroke-linecap="round">
+        <path d="M108 300 C 140 290, 170 310, 214 296" stroke="#c9d58f" stroke-width="10" opacity="0.6" />
+        <path d="M110 268 C 150 276, 180 258, 212 270" stroke="#8ea640" stroke-width="8" opacity="0.5" />
+      </g>
+      <g fill="#fff" fill-opacity="0.16" stroke="#fff" stroke-opacity="0.34" stroke-width="1.5">
+        <rect x="112" y="168" width="44" height="40" rx="7" transform="rotate(12 134 188)" />
+        <rect x="164" y="184" width="42" height="38" rx="7" transform="rotate(-8 185 203)" />
+        <rect x="132" y="230" width="40" height="36" rx="7" transform="rotate(-16 152 248)" />
+      </g>
+      <ellipse cx="160" cy="156" rx="64" ry="10" fill="#7a9734" />
+      <path d="M88 116 L232 116 L222 404 Q220 420 204 420 L116 420 Q100 420 98 404 Z" fill={`url(#${p}-glass)`} stroke="#fff" stroke-opacity="0.38" stroke-width="2" />
+      <ellipse cx="160" cy="116" rx="72" ry="11" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2" />
+      <path d="M100 136 L110 396" stroke="#fff" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" filter={`url(#${p}-soft)`} />
+      <!-- chasen whisk -->
+      <g transform="translate(262 400)">
+        <path d="M-18 0 Q0 -60 18 0 Z" fill="#d9c39a" />
+        <path d="M-12 -2 L-4 -48 M0 -2 L0 -52 M12 -2 L4 -48" stroke="#b79f74" stroke-width="1.4" />
+        <rect x="-10" y="0" width="20" height="16" rx="3" fill="#a88a5c" />
+      </g>
+    </g>
+  )}
+</svg>
+)}
+<style>
+  .drink-svg, .drink-img { width: 100%; height: auto; overflow: visible; }
+</style>

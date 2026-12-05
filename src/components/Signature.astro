@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import { ph } from '../data/placeholders';
+import cortado from '../assets/photos/cortado.jpg';
+import coldbrew from '../assets/photos/coldbrew.jpg';
+import matcha from '../assets/photos/matcha.jpg';
+
+const drinks = [
+  {
+    photo: cortado,
+    name: 'Cardamom Honey Cortado',
+    price: '$5.25',
+    notes: 'Wildflower honey and fresh cardamom in a short, silky cortado.',
+    meta: 'Hot · 4.5 oz · Oat available',
+    alt: 'Cortado with leaf latte art in a white cup on a wooden café table',
+  },
+  {
+    photo: coldbrew,
+    name: 'Vanilla Cream Cold Brew',
+    price: '$5.75',
+    notes: '18-hour cold brew under a Madagascar vanilla cold foam.',
+    meta: 'Iced · 14 oz',
+    alt: 'Cold brew over ice in a tall glass with cream swirling through it',
+  },
+  {
+    photo: matcha,
+    name: 'Uji Ceremonial Matcha',
+    price: '$6.00',
+    notes: 'First-harvest Uji matcha, whisked to order with steamed milk.',
+    meta: 'Hot · 12 oz · Oat available',
+    alt: 'Bright green matcha latte with leaf latte art in a white cup'
+  },
+];
+---
+<section id="signature" class="signature band-caramel section" aria-labelledby="signature-title">
+  <p class="watermark" aria-hidden="true"><span data-drift="0.18">Crafted daily</span></p>
+
+  <div class="container">
+    <header class="section-head is-center">
+      <p class="eyebrow" data-reveal>Signature drinks · Made to order</p>
+      <h2 id="signature-title" class="h2" data-reveal style="--i:1">Three drinks people <em>come back for</em></h2>
+      <p class="lead" data-reveal style="--i:2">Each one built on our House Espresso Blend or first-harvest matcha, and made by hand at the bar.</p>
+    </header>
+
+    <ul id="drinks-list" class="drink-grid carousel" role="list" aria-label="Signature drinks" tabindex="0">
+      {drinks.map((d, i) => (
+        <li class="drink-card" data-reveal style={`--i:${i}`}>
+          <div class="drink-stage">
+            <div class="drink-photo ph" data-depth={0.04} style={`--ph:url(${ph[['cortado','coldbrew','matcha'][i]]})`}>
+              <Image src={d.photo} alt={d.alt} widths={[400, 640, 900]} sizes="(max-width: 959px) 92vw, 380px" />
+            </div>
+          </div>
+          <div class="drink-body">
+            <div class="drink-title">
+              <h3>{d.name}</h3>
+              <p class="drink-price"><span class="sr-only">Price: </span>{d.price}</p>
+            </div>
+            <p class="drink-notes">{d.notes}</p>
+            <p class="drink-meta">{d.meta}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="carousel-nav" data-carousel-nav="drinks-list" hidden>
+      <button type="button" class="carousel-btn" data-dir="-1" aria-controls="drinks-list" aria-label="Previous drink"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="carousel-btn" data-dir="1" aria-controls="drinks-list" aria-label="Next drink"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+
+</section>
+
+<style>
+  .signature { overflow: hidden; min-height: 100svh; }
+  .watermark {
+    position: absolute; left: 0; right: 0; top: clamp(40px, 6vw, 72px);
+    font-family: var(--serif); font-weight: 400; font-style: italic;
+    font-size: clamp(6rem, 20vw, 22rem); line-height: 0.8; letter-spacing: -0.04em;
+    white-space: nowrap; text-align: center; text-transform: uppercase;
+    color: #fdfbf7; opacity: 0.16;
+    pointer-events: none; user-select: none;
+  }
+  .watermark span { display: inline-block; }
+  .signature .container { position: relative; }
+  .signature .h2 em { color: #3a2418; }
+  .signature .lead { color: #2a1d15; }
+
+  .drink-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .drink-card { display: grid; grid-template-rows: auto 1fr; gap: 32px; }
+  /* Names, notes and details line up across all three cards */
+  @supports (grid-template-rows: subgrid) {
+    .drink-grid { row-gap: 0; }
+    .drink-card { grid-row: span 4; grid-template-rows: subgrid; gap: 0; }
+    .drink-stage { margin-bottom: 32px; }
+    .drink-body { grid-row: span 3; grid-template-rows: subgrid; gap: 12px; }
+  }
+  .drink-stage {
+    position: relative; aspect-ratio: 4 / 5;
+    border-radius: 999px 999px var(--r-sm) var(--r-sm);
+    overflow: hidden; isolation: isolate;
+    background: #a8784f;
+    box-shadow: 0 40px 60px -40px rgba(24, 17, 13, 0.55);
+  }
+  .drink-photo { position: absolute; inset: -8% 0; }
+  .drink-photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-apple); }
+  .drink-plinth {
+    position: absolute; inset: 8% 4% 0;
+    border-radius: 999px 999px var(--r-sm) var(--r-sm);
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 30%, rgba(253, 251, 247, 0.35), rgba(253, 251, 247, 0) 70%),
+      linear-gradient(to bottom, #c3946f, #a8784f);
+    box-shadow: inset 0 -40px 60px -30px rgba(24, 17, 13, 0.35);
+    transition: transform 0.8s var(--ease-out);
+  }
+  .drink-float { position: relative; width: 100%; max-width: 300px; }
+  .drink-float :global(svg) { transition: transform 0.8s var(--ease-out); }
+
+  .drink-body { display: grid; align-content: start; gap: 12px; }
+  .drink-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(24, 17, 13, 0.25); padding-bottom: 14px; }
+  .drink-title h3 { font-size: var(--h3); line-height: 1.15; }
+  .drink-price { font-family: var(--serif); font-size: 1.375rem; white-space: nowrap; }
+  .drink-notes { color: #2a1d15; max-width: 34ch; }
+  .drink-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; color: #3a2418; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .drink-stage { transition: transform 0.6s var(--ease-apple), box-shadow 0.6s var(--ease-apple); }
+    .drink-card:hover .drink-stage { transform: scale(1.025); box-shadow: 0 50px 70px -40px rgba(24, 17, 13, 0.7); }
+    .drink-card:hover .drink-photo :global(img) { transform: scale(1.05); }
+  }
+
+
+  @media (max-width: 959px) {
+    .drink-card { gap: 20px; }
+  }
+</style>

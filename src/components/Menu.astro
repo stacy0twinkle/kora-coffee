@@ -1,0 +1,181 @@
+---
+import { menu, tagLabels, formatPrice } from '../data/menu';
+---
+<section id="menu" class="menu band-oat section" aria-labelledby="menu-title">
+  <div class="container">
+    <div class="menu-top">
+      <header class="section-head">
+        <p class="eyebrow" data-reveal>The menu · Served 7 AM – 6 PM</p>
+        <h2 id="menu-title" class="h2" data-reveal style="--i:1">Coffee, matcha <em>&amp; bakery</em></h2>
+        <p class="lead" data-reveal style="--i:2">Oat milk is free on every drink. Pastries come out of the oven at 7 and again at 10.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Menu categories" data-tabs data-reveal style="--i:3">
+        <span class="tab-indicator" aria-hidden="true" data-tab-indicator></span>
+        {menu.map((cat, i) => (
+          <button
+            class="tab"
+            type="button"
+            role="tab"
+            id={`tab-${cat.id}`}
+            aria-controls={`panel-${cat.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >{cat.label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="panels" data-reveal style="--i:4">
+      {menu.map((cat, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${cat.id}`} aria-labelledby={`tab-${cat.id}`} tabindex="0" hidden={i !== 0}>
+          <ul class="menu-list" role="list">
+            {cat.items.map((item) => (
+              <li class="menu-item">
+                <div class="item-row">
+                  <h3 class="item-name">{item.name}</h3>
+                  <span class="leader" aria-hidden="true"></span>
+                  <span class="item-price"><span class="sr-only">, </span>{formatPrice(item.price)}</span>
+                </div>
+                <p class="item-desc">{item.desc}</p>
+                {item.tags && (
+                  <ul class="item-tags" role="list" aria-label="Dietary">
+                    {item.tags.map((t) => (
+                      <li class="tag" title={tagLabels[t]}>
+                        <span aria-hidden="true">{t}</span>
+                        <span class="sr-only">{tagLabels[t]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <footer class="menu-foot">
+      <dl class="legend">
+        <div><dt><span class="tag">GF</span></dt><dd>Gluten-free</dd></div>
+        <div><dt><span class="tag">V</span></dt><dd>Vegan</dd></div>
+        <div><dt><span class="tag">Oat Available</span></dt><dd>Oat milk at no extra cost</dd></div>
+      </dl>
+      <p class="allergen">
+        <strong>Allergen note.</strong> Our bakery uses wheat, dairy, eggs, tree nuts and sesame, and everything is made in one shared kitchen.
+        Gluten-free items are made without gluten but are not certified. Ask the bar for full ingredient lists.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const tablist = document.querySelector<HTMLElement>('[data-tabs]');
+  if (tablist) {
+    const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const indicator = tablist.querySelector<HTMLElement>('[data-tab-indicator]')!;
+
+    const moveIndicator = (tab: HTMLElement) => {
+      indicator.style.width = `${tab.offsetWidth}px`;
+      indicator.style.transform = `translateX(${tab.offsetLeft}px)`;
+    };
+
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !selected;
+      });
+      moveIndicator(tab);
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next > -1) {
+          e.preventDefault();
+          select(tabs[next], true);
+        }
+      });
+    });
+
+    const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+    moveIndicator(current());
+    new ResizeObserver(() => moveIndicator(current())).observe(tablist);
+    document.fonts?.ready.then(() => moveIndicator(current()));
+  }
+</script>
+
+<style>
+  .menu { min-height: 100svh; }
+  .menu .h2 em { color: var(--mocha); }
+  .menu-top { display: flex; align-items: end; justify-content: space-between; gap: 48px; flex-wrap: wrap; margin-bottom: 64px; }
+  .menu-top .section-head { margin-bottom: 0; }
+
+  .tabs {
+    position: relative; display: inline-flex; gap: 4px; padding: 6px;
+    border-radius: var(--r-pill); background: #ebe2d7;
+    max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-indicator {
+    position: absolute; left: 0; top: 6px; bottom: 6px; width: 0;
+    border-radius: var(--r-pill); background: var(--espresso);
+    transition: transform 0.55s var(--ease-out), width 0.55s var(--ease-out);
+  }
+  .tab {
+    position: relative; z-index: 1;
+    min-height: 48px; padding: 0 22px;
+    border: 0; border-radius: var(--r-pill); background: transparent;
+    font-size: 0.9375rem; font-weight: 600; color: var(--mocha); white-space: nowrap;
+    transition: color 0.35s;
+  }
+  .tab[aria-selected='true'] { color: var(--foam); }
+  @media (hover: hover) and (pointer: fine) {
+    .tab[aria-selected='false']:hover { color: var(--espresso); }
+  }
+  .tab:focus-visible { outline-offset: -2px; }
+
+  .panel:focus-visible { outline-offset: 12px; }
+  .panel:not([hidden]) { animation: panel-in 0.6s var(--ease-out) both; }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .menu-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(48px, 8vw, 128px); row-gap: 40px; }
+  .menu-item { display: grid; gap: 8px; align-content: start; transition: transform 0.5s var(--ease-apple); }
+  .item-name, .item-price { transition: color 0.35s var(--ease-apple); }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-item:hover { transform: translateX(4px); }
+  }
+  .item-row { display: flex; align-items: baseline; gap: 12px; }
+  .item-name { font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.2; }
+  .leader { flex: 1; min-width: 24px; border-bottom: 2px dotted #b9a593; transform: translateY(-5px); }
+  .item-price { font-family: var(--serif); font-size: 1.25rem; white-space: nowrap; }
+  .item-desc { color: var(--mocha); max-width: 46ch; }
+  .item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; color: var(--mocha); }
+
+  .menu-foot {
+    margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--line-light);
+    display: grid; grid-template-columns: auto 1fr; gap: 32px 64px; align-items: start;
+  }
+  .legend { display: grid; gap: 10px; color: var(--mocha); }
+  .legend div { display: flex; align-items: center; gap: 12px; }
+  .legend dd { font-size: 0.9375rem; }
+  .allergen { color: var(--mocha); max-width: 62ch; font-size: 0.9375rem; }
+  .allergen strong { color: var(--espresso); font-weight: 600; }
+
+  @media (max-width: 859px) {
+    .menu-list { grid-template-columns: 1fr; }
+    .menu-foot { grid-template-columns: 1fr; }
+    .menu-top { margin-bottom: 48px; }
+    .tabs { width: 100%; }
+    .tab { flex: 1 0 auto; padding: 0 16px; }
+  }
+</style>

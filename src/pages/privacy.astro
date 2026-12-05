@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+const updated = 'December 5, 2026';
+---
+<Base title="Privacy Policy · Kora Coffee" description="How Kora Coffee collects, uses and protects the information you share through pickup reservations and catering inquiries.">
+  <Header />
+  <main id="main" tabindex="-1" class="privacy band-oat">
+    <article class="container prose">
+      <p class="eyebrow">Legal · Last updated {updated}</p>
+      <h1>Privacy Policy</h1>
+      <p class="lead">This policy explains what we collect when you use our website, why we collect it, and the choices you have. We keep it short because we collect very little.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Bean pickup reservations:</strong> your name, email or phone number, chosen roast, grind, and pickup date and time.</li>
+        <li><strong>Catering inquiries:</strong> event date, guest count, contact email, and any notes you add.</li>
+        <li><strong>Basic technical data:</strong> our host (Cloudflare) processes standard request data such as IP address and browser type to deliver and secure the site.</li>
+      </ul>
+      <p>We do not use advertising cookies or cross-site tracking. The site sets no cookies of its own.</p>
+
+      <h2>How we use it</h2>
+      <p>We use your details only to prepare your order, confirm it with you, and reply to your inquiry. We never sell or rent personal information.</p>
+
+      <h2>Who we share it with</h2>
+      <p>Form submissions are stored with the service we use to manage orders (for example a spreadsheet or order tool). Those providers process data on our behalf and may not use it for anything else.</p>
+
+      <h2>How long we keep it</h2>
+      <p>Pickup reservations are deleted 90 days after the pickup date. Catering inquiries are kept for up to two years so we can quote repeat orders, unless you ask us to delete them sooner.</p>
+
+      <h2>Your choices</h2>
+      <p>You can ask to see, correct or delete the information we hold about you at any time. Residents of Oregon and other US states with privacy laws have these rights under state law, and we extend them to everyone.</p>
+
+      <h2>Children</h2>
+      <p>This site is not directed to children under 13, and we do not knowingly collect their information.</p>
+
+      <h2>Contact</h2>
+      <p>Email <a class="link" href={`mailto:${site.email}`}>{site.email}</a> or visit us at {site.address.street}, {site.address.city}, {site.address.region}.</p>
+
+      <p class="back"><a class="btn btn-dark" href="/">Back to Kora Coffee</a></p>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .privacy { padding-top: calc(var(--header-h) + 120px); padding-bottom: var(--section-pad); }
+  .prose { max-width: calc(760px + var(--gutter) * 2); display: grid; gap: 20px; }
+  .prose h1 { font-size: var(--display); margin-bottom: 8px; }
+  .prose h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-top: 32px; }
+  .prose p, .prose li { color: var(--mocha); }
+  .prose strong { color: var(--espresso); font-weight: 600; }
+  .prose ul { display: grid; gap: 10px; padding-left: 1.25em; }
+  .prose .lead { color: var(--mocha); }
+  .back { margin-top: 32px; }
+</style>

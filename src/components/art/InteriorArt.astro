@@ -1,0 +1,94 @@
+---
+/** Warm café interior. Pass `src` to swap in the real interior photograph. */
+interface Props { src?: string; label?: string }
+const { src, label = 'Inside Kora Coffee: morning light through a tall arched window onto a walnut counter and espresso machine' } = Astro.props;
+---
+{src ? (
+  <img src={src} alt={label} class="int-img" loading="lazy" decoding="async" />
+) : (
+<svg class="int-svg" viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+  <defs>
+    <linearGradient id="in-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#2d1f17" /><stop offset="1" stop-color="#3a281d" />
+    </linearGradient>
+    <linearGradient id="in-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f7e2bc" /><stop offset="0.6" stop-color="#e6bb8a" /><stop offset="1" stop-color="#c89d7c" />
+    </linearGradient>
+    <linearGradient id="in-wood" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6e4a32" /><stop offset="1" stop-color="#3d281b" />
+    </linearGradient>
+    <linearGradient id="in-beam" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffe9c7" stop-opacity="0.28" /><stop offset="1" stop-color="#ffe9c7" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="in-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd9a1" stop-opacity="0.7" /><stop offset="1" stop-color="#ffd9a1" stop-opacity="0" />
+    </radialGradient>
+    <filter id="in-blur"><feGaussianBlur stdDeviation="14" /></filter>
+    <filter id="in-blur-s"><feGaussianBlur stdDeviation="4" /></filter>
+  </defs>
+  <rect width="600" height="760" fill="url(#in-wall)" />
+  <!-- arched window -->
+  <path d="M70 560 L70 230 A170 170 0 0 1 410 230 L410 560 Z" fill="url(#in-sky)" />
+  <g filter="url(#in-blur)" opacity="0.55">
+    <ellipse cx="150" cy="420" rx="90" ry="120" fill="#7d7046" />
+    <ellipse cx="330" cy="380" rx="110" ry="140" fill="#8e7c4c" />
+    <ellipse cx="240" cy="520" rx="200" ry="60" fill="#a2865a" />
+  </g>
+  <g stroke="#1c140f" stroke-width="10" fill="none">
+    <path d="M70 560 L70 230 A170 170 0 0 1 410 230 L410 560 Z" />
+    <path d="M240 62 V560 M70 330 H410" />
+  </g>
+  <!-- light beam -->
+  <path d="M70 330 L410 330 L600 760 L180 760 Z" fill="url(#in-beam)" />
+  <!-- pendants -->
+  <g>
+    <path d="M470 0 V150 M545 0 V110" stroke="#120c08" stroke-width="2" />
+    <circle cx="470" cy="190" r="70" fill="url(#in-glow)" />
+    <circle cx="545" cy="150" r="60" fill="url(#in-glow)" />
+    <path d="M440 176 A30 30 0 0 1 500 176 Z" fill="#c89d7c" />
+    <path d="M520 136 A25 25 0 0 1 570 136 Z" fill="#b58563" />
+    <ellipse cx="470" cy="177" rx="18" ry="4" fill="#fff3da" />
+    <ellipse cx="545" cy="137" rx="14" ry="3" fill="#fff3da" />
+  </g>
+  <!-- shelf with bags -->
+  <rect x="440" y="300" width="160" height="8" fill="#5a3b28" />
+  <g>
+    <rect x="452" y="248" width="34" height="52" rx="3" fill="#b88a5d" />
+    <rect x="494" y="252" width="34" height="48" rx="3" fill="#2a221d" />
+    <rect x="536" y="250" width="34" height="50" rx="3" fill="#e9dece" />
+  </g>
+  <!-- espresso machine -->
+  <g>
+    <rect x="404" y="450" width="176" height="110" rx="8" fill="#cfc6b9" />
+    <rect x="404" y="450" width="176" height="18" rx="6" fill="#e6ddd0" />
+    <rect x="424" y="486" width="136" height="40" rx="4" fill="#b5ab9d" />
+    <g fill="#18110D"><rect x="438" y="520" width="20" height="20" rx="3" /><rect x="526" y="520" width="20" height="20" rx="3" /></g>
+    <path d="M470 486 v-22 h-6" stroke="#9d9283" stroke-width="5" fill="none" />
+  </g>
+  <!-- counter -->
+  <rect x="0" y="556" width="600" height="204" fill="url(#in-wood)" />
+  <rect x="0" y="550" width="600" height="12" fill="#8a5d3f" />
+  <g stroke="#2e1e14" stroke-opacity="0.5">
+    <path d="M0 610 C 160 600, 360 625, 600 606" fill="none" />
+    <path d="M0 680 C 200 670, 380 690, 600 672" fill="none" />
+  </g>
+  <!-- cups & plant on counter -->
+  <g>
+    <path d="M110 520 h40 l-4 32 h-32 z" fill="#f5efe8" /><path d="M150 528 q14 2 6 16" stroke="#f5efe8" stroke-width="4" fill="none" />
+    <path d="M180 526 h34 l-3 26 h-28 z" fill="#18110D" />
+    <path d="M300 512 h40 l-6 40 h-28 z" fill="#8f6440" />
+    <g fill="#6c7a40">
+      <ellipse cx="306" cy="488" rx="10" ry="26" transform="rotate(-28 306 488)" />
+      <ellipse cx="322" cy="478" rx="9" ry="30" />
+      <ellipse cx="338" cy="490" rx="10" ry="24" transform="rotate(30 338 490)" />
+    </g>
+  </g>
+  <!-- dust in the light -->
+  <g fill="#fff3da" filter="url(#in-blur-s)" opacity="0.55">
+    <circle cx="210" cy="380" r="3" /><circle cx="280" cy="430" r="2.5" /><circle cx="330" cy="470" r="3" /><circle cx="250" cy="500" r="2" />
+  </g>
+</svg>
+)}
+<style>
+  .int-svg, .int-img { width: 100%; height: 100%; object-fit: cover; }
+</style>

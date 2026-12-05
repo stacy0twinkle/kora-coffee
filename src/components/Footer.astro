@@ -1,0 +1,79 @@
+---
+import { site, nav } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer band-espresso" aria-labelledby="footer-title">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2 id="footer-title" class="footer-mark">Kora Coffee</h2>
+        <p>{site.tagline}</p>
+        <a class="btn btn-cream btn-sm" href={site.orderUrl}>Order Ahead</a>
+      </div>
+
+      <nav class="footer-col" aria-label="Footer">
+        <h3>Explore</h3>
+        <ul role="list">
+          {nav.map((n) => <li><a class="link" href={n.href}>{n.label}</a></li>)}
+          <li><a class="link" href="/privacy">Privacy Policy</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h3>Visit</h3>
+        <ul role="list">
+          <li>{site.address.street}</li>
+          <li>{site.address.city}, {site.address.region}</li>
+          <li>{site.hours.days}, {site.hours.label}</li>
+          <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Follow</h3>
+        <ul role="list">
+          {site.social.map((s) => (
+            <li><a class="link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer-word" aria-hidden="true">Kora</p>
+
+    <div class="footer-bottom">
+      <p>© {year} Kora Coffee. Roasted in Portland, Oregon.</p>
+      <p>Photography: <a class="link" href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash<span class="sr-only"> (opens in a new tab)</span></a> (stand-ins) · <a class="link" href="/privacy">Privacy Policy</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: clamp(80px, 10vw, 128px); padding-bottom: 32px; overflow: hidden; border-top: 1px solid var(--espresso-3); }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; }
+  .footer-brand { display: grid; gap: 16px; justify-items: start; align-content: start; }
+  .footer-mark { font-size: 1.5rem; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 500; }
+  .footer-brand p { color: var(--latte); max-width: 30ch; }
+  .footer-col h3 { font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--caramel); margin-bottom: 12px; }
+  .footer-col li { color: var(--latte); }
+  .footer-col a { display: inline-flex; align-items: center; min-height: 44px; color: var(--foam); }
+  .footer-col li:not(:has(a)) { padding-block: 4px; }
+  .footer-word {
+    font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: clamp(7rem, 30vw, 26rem); line-height: 0.8; letter-spacing: -0.05em;
+    color: #2a1f18; text-align: center; margin: 64px 0 24px; user-select: none;
+  }
+  .footer-bottom {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-top: 20px; border-top: 1px solid var(--espresso-3);
+    font-size: 0.875rem; color: var(--latte);
+  }
+  .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 899px) {
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 479px) {
+    .footer-top { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { ph } from '../data/placeholders';
+import interiorPhoto from '../assets/photos/interior.jpg';
+import { site } from '../data/site';
+---
+<section id="visit" class="visit band-foam section" aria-labelledby="visit-title">
+  <div class="container visit-grid">
+    <div class="visit-copy">
+      <p class="eyebrow" data-reveal>Visit the café · {site.address.district}</p>
+      <h2 id="visit-title" class="h2" data-reveal style="--i:1">{site.address.street}</h2>
+      <p class="lead" data-reveal style="--i:2">Two blocks from Jamison Square, with the roaster running behind the bar most mornings.</p>
+
+      <dl class="visit-facts" data-reveal style="--i:3">
+        <div>
+          <dt>Address</dt>
+          <dd><address>{site.address.street}<br />{site.address.city}, {site.address.region}</address></dd>
+        </div>
+        <div>
+          <dt>Hours</dt>
+          <dd>{site.hours.days}<br />{site.hours.label}</dd>
+        </div>
+        <div>
+          <dt>Seating</dt>
+          <dd>40 seats, a window bar with outlets, and free Wi-Fi. Laptops welcome until 2 PM on weekends.</dd>
+        </div>
+        <div>
+          <dt>Contact</dt>
+          <dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+      </dl>
+
+      <div class="visit-actions" data-reveal style="--i:4">
+        <a class="btn btn-dark" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+          Open in Google Maps <span class="btn-arrow" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="visit-media" data-reveal="mask" style="--i:1">
+      <div class="visit-media-inner ph" data-depth="0.05" style={`--ph:url(${ph.interior})`}><Image src={interiorPhoto} alt="Bright café counter with pendant lights, grinders and an espresso machine" widths={[480, 800, 1200, 1600]} sizes="(max-width: 899px) 92vw, 520px" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit { min-height: 100svh; display: grid; align-items: center; }
+  .visit-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(48px, 7vw, 112px); align-items: center; }
+  .visit-copy { display: grid; gap: 24px; justify-items: start; }
+  .visit .lead { color: var(--mocha); }
+  .visit-facts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 16px; }
+  .visit-facts div { padding: 18px 0; border-top: 1px solid var(--line-light); display: grid; gap: 6px; align-content: start; }
+  .visit-facts dt { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; color: var(--mocha); }
+  .visit-facts dd { color: var(--espresso); }
+  .visit-facts address { font-style: normal; }
+  .visit-actions { margin-top: 8px; }
+  .visit-media { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: #2d1f17; }
+  .visit-media-inner { position: absolute; inset: -6% 0; }
+  .visit-media-inner :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: hover) and (pointer: fine) {
+    .visit-media :global(img) { transition: transform 1.2s var(--ease-out); }
+    .visit-media:hover :global(img) { transform: scale(1.03); }
+  }
+  @media (max-width: 899px) {
+    .visit-grid { grid-template-columns: 1fr; }
+    .visit-media { max-width: 560px; width: 100%; aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 559px) {
+    .visit-facts { grid-template-columns: 1fr; }
+    .visit-actions, .visit-actions .btn { width: 100%; }
+  }
+</style>

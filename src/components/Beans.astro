@@ -1,0 +1,274 @@
+---
+import { Image } from 'astro:assets';
+import { roasts } from '../data/beans';
+import { site } from '../data/site';
+
+import { ph } from '../data/placeholders';
+---
+<section id="beans" class="beans band-espresso section" aria-labelledby="beans-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Take-home beans · Roasted Tuesday &amp; Friday</p>
+      <h2 id="beans-title" class="h2" data-reveal style="--i:1">Brew Kora <em>at home.</em></h2>
+      <p class="lead" data-reveal style="--i:2">We roast in 12 kg batches on the same block as the café. Every bag carries its roast date and is sold within ten days of it.</p>
+    </header>
+
+    <ul id="bags-list" class="bag-grid carousel" role="list" aria-label="Roasts to take home" tabindex="0">
+      {roasts.map((r, i) => (
+        <li class="bag-card" data-reveal style={`--i:${i}`}>
+          <div class="bag-stage">
+            <div class="bag-photo ph" data-depth={0.04} style={`--ph:url(${ph[['bag-ethiopia','bag-espresso','bag-decaf'][i]]})`}>
+              <Image src={r.photo} alt={r.alt} widths={[400, 640, 900]} sizes="(max-width: 959px) 92vw, 380px" />
+            </div>
+          </div>
+          <div class="bag-body">
+            <p class="bag-profile">{r.profile}</p>
+            <div class="bag-title">
+              <h3>{r.name}</h3>
+              <p class="bag-price"><span class="sr-only">Price: </span>${r.price}</p>
+            </div>
+            <p class="bag-notes"><span class="sr-only">Flavor notes: </span>{r.notes}</p>
+            <div class="bag-foot">
+              <span class="bag-weight">{r.weight} · Whole bean or ground</span>
+              <a class="link bag-pick" href="#reserve" data-pick-roast={r.id}>Reserve this roast<span class="sr-only">: {r.name}</span></a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="carousel-nav" data-carousel-nav="bags-list" hidden>
+      <button type="button" class="carousel-btn" data-dir="-1" aria-controls="bags-list" aria-label="Previous roast"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="carousel-btn" data-dir="1" aria-controls="bags-list" aria-label="Next roast"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="reserve" id="reserve">
+      <div class="reserve-intro" data-reveal>
+        <p class="eyebrow">In-store pickup</p>
+        <h3 class="reserve-title">Reserve for <em>in&#8209;store pickup</em></h3>
+        <p class="reserve-lead">Choose a roast and a day. Order at least 24 hours ahead: we grind it to order and hold it at the bar all that day. You pay when you collect.</p>
+        <ol class="steps" role="list">
+          <li><span aria-hidden="true">01</span>Pick a roast and grind</li>
+          <li><span aria-hidden="true">02</span>Choose a pickup day, at least 24 hours ahead</li>
+          <li><span aria-hidden="true">03</span>Collect at the bar and pay there</li>
+        </ol>
+      </div>
+
+      <div class="reserve-card" data-reveal style="--i:1">
+        <form class="reserve-form" data-kora-form="pickup" data-endpoint={site.endpoints.pickup} aria-describedby="pickup-note">
+          <div class="field span-2">
+            <label for="pickup-roast">Roast</label>
+            <select class="input" id="pickup-roast" name="roast" required data-error="pickup-roast-error" data-msg="Choose a roast to reserve." aria-describedby="pickup-roast-error">
+              <option value="">Choose a roast</option>
+              {roasts.map((r) => <option value={r.name}>{r.name} · {r.weight} · ${r.price}</option>)}
+            </select>
+            <p class="field-error" id="pickup-roast-error" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field span-2 grind">
+            <legend>Grind</legend>
+            <div class="grind-options">
+              {['Whole Bean', 'Espresso', 'Filter'].map((g) => (
+                <label class="chip">
+                  <input type="radio" name="grind" value={g} required data-error="pickup-grind-error" data-msg="Choose a grind." aria-describedby="pickup-grind-error" />
+                  <span>{g}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" id="pickup-grind-error" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="field span-2">
+            <label for="pickup-date">Pickup date</label>
+            <input class="input" type="date" id="pickup-date" name="date" required data-pickup-date data-error="pickup-date-error" data-msg="Choose a pickup day at least 24 hours from now." aria-describedby="pickup-date-hint pickup-date-error" />
+            <p class="field-hint" id="pickup-date-hint">Collect any time that day, 7 AM – 6 PM.</p>
+            <p class="field-error" id="pickup-date-error" aria-live="polite"></p>
+          </div>
+
+
+          <div class="field">
+            <label for="pickup-name">Name</label>
+            <input class="input" type="text" id="pickup-name" name="name" autocomplete="name" required data-error="pickup-name-error" data-msg="Enter the name for the order." aria-describedby="pickup-name-error" />
+            <p class="field-error" id="pickup-name-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="pickup-contact">Email or phone</label>
+            <input class="input" type="text" id="pickup-contact" name="contact" autocomplete="email" inputmode="email" required data-validate="contact" data-error="pickup-contact-error" data-msg="Enter an email or phone number so we can confirm." aria-describedby="pickup-contact-error" />
+            <p class="field-error" id="pickup-contact-error" aria-live="polite"></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="pickup-website">Leave this empty</label>
+            <input type="text" id="pickup-website" name="company_website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="form-actions span-2">
+            <button class="btn btn-cream" type="submit">Reserve for pickup <span class="btn-arrow" aria-hidden="true">→</span></button>
+            <p class="form-note" id="pickup-note">No payment now. We’ll hold your bag until close on the pickup day.</p>
+            <p class="form-status" role="alert" data-form-status></p>
+          </div>
+        </form>
+
+        <div class="confirm" data-confirm-for="pickup" hidden>
+          <div class="confirm-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M15 24.5 21.5 31 34 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tick" /></svg>
+          </div>
+          <h4 class="confirm-title" tabindex="-1" data-confirm-focus>Your beans are reserved.</h4>
+          <dl class="confirm-list" aria-live="polite">
+            <div><dt>Roast</dt><dd data-field="roast"></dd></div>
+            <div><dt>Grind</dt><dd data-field="grind"></dd></div>
+            <div><dt>Pickup</dt><dd><span data-field="date" data-format="date"></span>, 7 AM – 6 PM</dd></div>
+            <div><dt>Name</dt><dd data-field="name"></dd></div>
+          </dl>
+          <p class="confirm-note">We’ll confirm at <span data-field="contact"></span>. Find us at {site.address.street}.</p>
+          <button class="btn btn-glass btn-sm" type="button" data-reset>Reserve another bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+
+  // Date limits: orders need 24 hours, so the earliest day is the one where
+  // "now + 24h" still falls before closing (6 PM Portland time). Up to 30 days out.
+  const date = document.querySelector<HTMLInputElement>('[data-pickup-date]');
+  if (date) {
+    const tz = 'America/Los_Angeles';
+    const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d);
+    const hour = (d: Date) => Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(d));
+    let earliest = new Date(Date.now() + 24 * 36e5);
+    if (hour(earliest) >= 18) earliest = new Date(earliest.getTime() + 864e5);
+    date.min = fmt(earliest);
+    date.max = fmt(new Date(earliest.getTime() + 30 * 864e5));
+  }
+
+  // "Reserve this roast" preselects the roast in the form.
+  const roastSelect = document.querySelector<HTMLSelectElement>('#pickup-roast');
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick-roast]').forEach((a) =>
+    a.addEventListener('click', () => {
+      if (!roastSelect) return;
+      const name = a.closest('.bag-card')?.querySelector('h3')?.textContent?.trim();
+      const opt = Array.from(roastSelect.options).find((o) => o.value === name);
+      if (opt) {
+        roastSelect.value = opt.value;
+        roastSelect.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      setTimeout(() => roastSelect.focus({ preventScroll: true }), 600);
+    }),
+  );
+</script>
+
+<style>
+  .beans { overflow: hidden; }
+  .beans .h2 em { color: #f3d7b4; }
+
+  .bag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 48px); }
+  .bag-card { display: grid; gap: 28px; align-content: start; }
+  .bag-stage {
+    position: relative; aspect-ratio: 4 / 5;
+    display: grid; place-items: center;
+    border-radius: var(--r-sm);
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 42%, rgba(200, 157, 124, 0.32), rgba(200, 157, 124, 0) 70%),
+      linear-gradient(180deg, #241a14, #1b130e);
+    border: 1px solid var(--espresso-3);
+    overflow: hidden;
+  }
+  .bag-photo { position: absolute; inset: -8% 0; }
+  .bag-photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-apple); }
+  @media (hover: hover) and (pointer: fine) {
+    .bag-stage { transition: transform 0.6s var(--ease-apple), box-shadow 0.6s var(--ease-apple), border-color 0.6s var(--ease-apple); }
+    .bag-card:hover .bag-stage { transform: scale(1.025); box-shadow: 0 40px 60px -36px rgba(0, 0, 0, 0.8); border-color: #4a382d; }
+    .bag-card:hover .bag-photo :global(img) { transform: scale(1.05); }
+  }
+  .bag-body { display: grid; gap: 10px; }
+  /* Profile, name, notes and footer line up across the three bags */
+  @supports (grid-template-rows: subgrid) {
+    .bag-grid { row-gap: 0; }
+    .bag-card { grid-row: span 5; grid-template-rows: subgrid; gap: 0; }
+    .bag-stage { margin-bottom: 28px; }
+    .bag-body { grid-row: span 4; grid-template-rows: subgrid; gap: 10px; }
+  }
+  .bag-profile { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; color: var(--caramel); }
+  .bag-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .bag-title h3 { font-size: var(--h3); }
+  .bag-price { font-family: var(--serif); font-size: 1.375rem; }
+  .bag-notes { color: var(--latte); }
+  .bag-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--espresso-3);
+    font-size: 0.875rem;
+  }
+  .bag-weight { color: var(--latte); }
+  .bag-pick { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--foam); }
+
+  /* Reservation */
+  .reserve {
+    margin-top: clamp(96px, 12vw, 160px);
+    display: grid; grid-template-columns: 5fr 7fr; gap: clamp(48px, 6vw, 96px); align-items: start;
+  }
+  .reserve-intro { display: grid; gap: 20px; position: sticky; top: calc(var(--header-h) + 48px); }
+  .reserve-title { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .reserve-title em { font-style: italic; font-weight: 400; color: #f3d7b4; }
+  .reserve-lead { color: var(--latte); font-size: 1.0625rem; max-width: 34em; }
+  .steps { display: grid; gap: 0; margin-top: 12px; border-top: 1px solid var(--espresso-3); }
+  .steps li { display: flex; gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--espresso-3); }
+  .steps span { font-family: var(--serif); font-style: italic; color: var(--caramel); min-width: 2ch; }
+
+  .reserve-card {
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: var(--r-md);
+    background: var(--espresso-2);
+    border: 1px solid var(--espresso-3);
+  }
+  .reserve-form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .span-2 { grid-column: 1 / -1; }
+  .field-hint { margin-top: 6px; font-size: 0.875rem; color: var(--latte); }
+  fieldset.field { border: 0; padding: 0; min-width: 0; }
+  fieldset.field legend { padding: 0; margin-bottom: 8px; }
+  .grind-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; z-index: 1; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+    border-radius: var(--r-pill); border: 1px solid var(--line-dark);
+    font-size: 0.9375rem; font-weight: 500;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .chip:hover span { border-color: var(--latte); }
+  .chip input:checked + span { background: var(--foam); color: var(--espresso); border-color: var(--foam); }
+  .chip input:focus-visible + span { outline: 2px solid var(--caramel); outline-offset: 3px; }
+  .chip input[aria-invalid='true'] + span { border-color: #f0a58e; }
+
+  .form-actions { display: grid; gap: 12px; justify-items: start; margin-top: 8px; }
+  .form-note { font-size: 0.875rem; color: var(--latte); }
+  .form-status { color: #f6b8a5; font-size: 0.9375rem; }
+  .form-status:empty { display: none; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .confirm { display: grid; gap: 20px; justify-items: start; animation: panel-rise 0.8s var(--ease-out) both; }
+  .confirm-mark { color: var(--caramel); }
+  .confirm-mark .tick { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick 0.8s 0.25s var(--ease-out) forwards; }
+  @keyframes tick { to { stroke-dashoffset: 0; } }
+  @keyframes panel-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .confirm-title { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .confirm-title:focus { outline: none; }
+  .confirm-list { display: grid; gap: 0; width: 100%; border-top: 1px solid var(--espresso-3); }
+  .confirm-list div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--espresso-3); }
+  .confirm-list dt { color: var(--latte); font-size: 0.875rem; }
+  .confirm-note { color: var(--latte); }
+
+  @media (max-width: 959px) {
+    .reserve { grid-template-columns: 1fr; }
+    .reserve-intro { position: static; }
+  }
+  @media (max-width: 599px) {
+    .reserve-form { grid-template-columns: 1fr; }
+    .form-actions .btn { width: 100%; }
+    .chip { flex: 1 1 auto; }
+    .chip span { width: 100%; justify-content: center; }
+  }
+</style>
