@@ -1,0 +1,448 @@
+---
+import { getImage } from 'astro:assets';
+import { roasts, sizes, shop } from '../data/beans';
+import { site } from '../data/site';
+
+// Catalog handed to the client script: names, prices, small thumbnails.
+const catalog = await Promise.all(
+  roasts.map(async (r) => {
+    const thumb = await getImage({ src: r.photo, width: 160, height: 200, format: 'webp' });
+    return {
+      id: r.id,
+      name: r.name,
+      thumb: thumb.src,
+      prices: { '12oz': r.price, '2lb': r.price2lb },
+    };
+  }),
+);
+const config = {
+  catalog,
+  sizes: Object.fromEntries(sizes.map((z) => [z.id, z.label])),
+  deliveryFee: shop.deliveryFee,
+  street: site.address.street,
+};
+---
+<!-- Slide-over cart -->
+<dialog class="drawer" id="cart-drawer" aria-labelledby="cart-title" data-cart-drawer>
+  <div class="drawer-inner">
+    <div class="drawer-head">
+      <h2 id="cart-title" class="drawer-title">Your cart <span class="drawer-count" data-cart-count-label></span></h2>
+      <button class="icon-btn" type="button" data-cart-close aria-label="Close cart">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <ul class="cart-lines" role="list" data-cart-lines></ul>
+      <div class="cart-empty" data-cart-empty hidden>
+        <p class="cart-empty-title">Your cart is empty.</p>
+        <p>Fresh bags are roasted Tuesday and Friday.</p>
+        <button class="btn btn-glass btn-sm" type="button" data-cart-shop>Shop beans</button>
+      </div>
+    </div>
+
+    <div class="drawer-foot" data-cart-foot>
+      <div class="sum-row sum-total"><span>Subtotal</span><span data-cart-subtotal>$0.00</span></div>
+      <p class="drawer-note">Free pickup at the café or local delivery for ${shop.deliveryFee}. No sales tax in Oregon.</p>
+      <button class="btn btn-cream drawer-cta" type="button" data-checkout-open>
+        Proceed to Card Checkout <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Card checkout -->
+<dialog class="checkout on-light" id="checkout" aria-labelledby="checkout-title" data-checkout>
+  <div class="co-shell">
+    <div class="co-top">
+      <p class="co-brand">Kora Coffee</p>
+      <button class="icon-btn icon-btn-light" type="button" data-checkout-close aria-label="Close checkout">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+
+    <!-- Step 1: details + payment -->
+    <div class="co-grid" data-co-step="pay">
+      <aside class="co-summary" aria-labelledby="co-summary-title">
+        <h3 id="co-summary-title" class="co-summary-title">Order summary</h3>
+        <button class="co-summary-toggle" type="button" aria-expanded="false" aria-controls="co-summary-body" data-summary-toggle>
+          <span data-summary-toggle-label>Show order summary</span>
+          <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+          <span class="co-summary-toggle-total" data-co-total-mini></span>
+        </button>
+        <div class="co-summary-body" id="co-summary-body">
+        <ul class="co-lines" role="list" data-co-lines></ul>
+        <dl class="co-sums">
+          <div class="sum-row"><dt>Subtotal</dt><dd data-co-subtotal></dd></div>
+          <div class="sum-row"><dt data-co-ship-label>Pickup</dt><dd data-co-ship></dd></div>
+          <div class="sum-row"><dt>Sales tax</dt><dd>$0.00</dd></div>
+          <div class="sum-row sum-total"><dt>Total</dt><dd data-co-total></dd></div>
+        </dl>
+        </div>
+      </aside>
+
+      <form class="co-form" data-co-form novalidate>
+        <h2 id="checkout-title" class="co-title" tabindex="-1">Checkout</h2>
+
+        <p class="demo-badge" id="demo-note">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          <span><strong>Demo Mode</strong> — Connected directly to client’s Stripe or Square account upon launch</span>
+        </p>
+
+        <div class="express" role="group" aria-label="Express checkout">
+          <button class="pay-btn pay-apple" type="button" data-express="Apple Pay">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.9-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>
+            <span>Apple Pay</span>
+          </button>
+          <button class="pay-btn pay-google" type="button" data-express="Google Pay">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>
+            <span>Google Pay</span>
+          </button>
+        </div>
+        <p class="or-sep"><span>Or pay with card</span></p>
+
+        <fieldset class="co-section">
+          <legend class="co-legend">Contact</legend>
+          <div class="co-row">
+            <div class="field">
+              <label for="co-name">Full name</label>
+              <input class="input" id="co-name" name="name" autocomplete="name" required data-msg="Enter your name." aria-describedby="co-name-error" />
+              <p class="field-error" id="co-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="co-email">Email for receipt</label>
+              <input class="input" id="co-email" name="email" type="email" autocomplete="email" inputmode="email" required data-msg="Enter a valid email, like name@example.com." aria-describedby="co-email-error" />
+              <p class="field-error" id="co-email-error" aria-live="polite"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="co-section">
+          <legend class="co-legend">Delivery or pickup</legend>
+          <div class="ship-options">
+            <label class="ship-opt">
+              <input type="radio" name="ship" value="pickup" checked />
+              <span class="ship-card">
+                <span class="ship-name">Pickup at the café</span>
+                <span class="ship-meta">{site.address.street} · ready in 24 hours</span>
+                <span class="ship-price">Free</span>
+              </span>
+            </label>
+            <label class="ship-opt">
+              <input type="radio" name="ship" value="delivery" />
+              <span class="ship-card">
+                <span class="ship-name">Local delivery</span>
+                <span class="ship-meta">Within 3 miles · next morning</span>
+                <span class="ship-price">${shop.deliveryFee}.00</span>
+              </span>
+            </label>
+          </div>
+          <div class="field" data-address-field hidden>
+            <label for="co-address">Delivery address</label>
+            <input class="input" id="co-address" name="address" autocomplete="street-address" data-msg="Enter a street address in Portland." aria-describedby="co-address-error" />
+            <p class="field-error" id="co-address-error" aria-live="polite"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="co-section">
+          <legend class="co-legend">Card details</legend>
+          <div class="card-box" aria-describedby="demo-note">
+            <div class="card-field card-number">
+              <label for="co-card">Card number</label>
+              <div class="card-input-wrap">
+                <input class="card-input" id="co-card" value="4242 •••• •••• 4242" readonly aria-readonly="true" />
+                <span class="card-brand" aria-label="Visa">VISA</span>
+              </div>
+            </div>
+            <div class="card-split">
+              <div class="card-field">
+                <label for="co-exp">Expiry</label>
+                <input class="card-input" id="co-exp" value="08/28" readonly aria-readonly="true" />
+              </div>
+              <div class="card-field">
+                <label for="co-cvc">CVC</label>
+                <input class="card-input" id="co-cvc" value="842" readonly aria-readonly="true" />
+              </div>
+            </div>
+          </div>
+          <p class="card-hint">Demo test card is pre-filled. No card is charged and no card data leaves this page.</p>
+        </fieldset>
+
+        <button class="btn btn-dark pay-submit" type="submit" data-pay>
+          <span class="pay-spinner" aria-hidden="true"></span>
+          <span data-pay-label>Pay $0.00</span>
+        </button>
+        <p class="sr-only" role="status" data-pay-status></p>
+      </form>
+    </div>
+
+    <!-- Step 2: confirmation -->
+    <div class="co-done" data-co-step="done" hidden>
+      <div class="done-mark" aria-hidden="true">
+        <svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="27" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M17 28.5 24.5 36 39 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tick" /></svg>
+      </div>
+      <p class="eyebrow">Payment successful</p>
+      <h2 class="co-title" tabindex="-1" data-done-title>Thank you.</h2>
+      <p class="done-lead" data-done-lead></p>
+      <dl class="done-meta">
+        <div><dt>Order number</dt><dd data-done-order></dd></div>
+        <div><dt>Paid with</dt><dd data-done-method></dd></div>
+        <div><dt data-done-ship-label>Pickup</dt><dd data-done-ship></dd></div>
+      </dl>
+      <ul class="co-lines done-lines" role="list" data-done-lines></ul>
+      <div class="sum-row sum-total"><span>Total paid</span><span data-done-total></span></div>
+      <p class="done-note">Demo order — no payment was taken.</p>
+      <button class="btn btn-dark" type="button" data-checkout-close>Back to the shop</button>
+    </div>
+  </div>
+</dialog>
+
+<p class="sr-only" role="status" aria-live="polite" data-cart-announce></p>
+
+<script type="application/json" id="cart-config" set:html={JSON.stringify(config)} />
+
+<script>
+  import { initCart } from '../scripts/cart';
+  initCart();
+</script>
+
+<style>
+  /* ---------- Shared bits ---------- */
+  .icon-btn {
+    display: grid; place-items: center; flex: none;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(253, 251, 247, 0.2); background: transparent; color: var(--foam);
+    cursor: pointer;
+    transition: transform 0.4s var(--ease-apple), background-color 0.3s var(--ease-apple);
+  }
+  .icon-btn-light { border-color: var(--line-light); color: var(--espresso); }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: rgba(253, 251, 247, 0.08); transform: rotate(90deg); }
+    .icon-btn-light:hover { background: var(--oat); }
+  }
+  .sum-row { display: flex; justify-content: space-between; gap: 16px; font-size: 0.9375rem; }
+  .sum-row dd { margin: 0; }
+  .sum-total { font-family: var(--serif); font-size: 1.375rem; }
+  :global(html.has-modal) { overflow: hidden; }
+
+  /* ---------- Drawer ---------- */
+  .drawer {
+    position: fixed; inset: 0 0 0 auto;
+    width: min(440px, 100%); height: 100%; max-height: none; max-width: none;
+    margin: 0; padding: 0; border: 0;
+    background: var(--espresso-2); color: var(--foam);
+    border-left: 1px solid var(--espresso-3);
+    box-shadow: -40px 0 80px -40px rgba(0, 0, 0, 0.7);
+  }
+  .drawer[open] { animation: drawer-in 0.55s var(--ease-out) both; }
+  .drawer.is-closing { animation: drawer-out 0.35s var(--ease-apple) both; }
+  .drawer::backdrop { background: rgba(24, 17, 13, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .drawer[open]::backdrop { animation: fade 0.4s ease both; }
+  @keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes drawer-out { to { transform: translateX(100%); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .drawer-inner { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 24px 20px 32px; border-bottom: 1px solid var(--espresso-3); }
+  .drawer-title { font-size: 1.75rem; }
+  .drawer-count { font-family: var(--sans); font-size: 0.9375rem; color: var(--latte); font-weight: 500; }
+  .drawer-body { overflow-y: auto; overscroll-behavior: contain; padding: 8px 32px; }
+  .drawer-foot { display: grid; gap: 12px; padding: 24px 32px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--espresso-3); background: var(--espresso-2); }
+  .drawer-note { font-size: 0.875rem; color: var(--latte); }
+  .drawer-cta { width: 100%; margin-top: 4px; }
+
+  .cart-lines :global(li) {
+    display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: start;
+    padding: 20px 0; border-bottom: 1px solid var(--espresso-3);
+  }
+  .cart-lines :global(.line-thumb) { width: 64px; height: 80px; object-fit: cover; border-radius: var(--r-sm); background: #3a2c22; }
+  .cart-lines :global(.line-name) { font-family: var(--serif); font-size: 1.125rem; line-height: 1.25; }
+  .cart-lines :global(.line-meta) { font-size: 0.875rem; color: var(--latte); margin-top: 2px; }
+  .cart-lines :global(.line-price) { font-family: var(--serif); font-size: 1.125rem; white-space: nowrap; }
+  .cart-lines :global(.line-controls) { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .cart-lines :global(.qty) { display: inline-flex; align-items: center; border: 1px solid var(--line-dark); border-radius: var(--r-pill); }
+  .cart-lines :global(.qty button) {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; background: transparent; color: var(--foam); border-radius: 50%; cursor: pointer;
+    transition: background-color 0.3s var(--ease-apple), transform 0.2s var(--ease-apple);
+  }
+  .cart-lines :global(.qty button:disabled) { opacity: 0.35; cursor: default; }
+  .cart-lines :global(.qty button:active:not(:disabled)) { transform: scale(0.9); }
+  .cart-lines :global(.qty output) { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cart-lines :global(.line-remove) {
+    min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--latte);
+    font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cart-lines :global(.qty button:hover:not(:disabled)) { background: rgba(253, 251, 247, 0.1); }
+    .cart-lines :global(.line-remove:hover) { color: var(--foam); }
+  }
+  .cart-lines :global(li.is-new) { animation: line-in 0.6s var(--ease-out) both; }
+  @keyframes line-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .cart-empty { display: grid; gap: 12px; justify-items: start; padding: 48px 0; color: var(--latte); }
+  .cart-empty-title { font-family: var(--serif); font-size: 1.5rem; color: var(--foam); }
+
+  /* ---------- Checkout ---------- */
+  .checkout {
+    width: min(1040px, calc(100% - 32px)); max-width: none; max-height: calc(100svh - 32px);
+    margin: auto; padding: 0; border: 0; border-radius: var(--r-md);
+    background: var(--foam); color: var(--espresso);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6);
+    overflow: auto; overscroll-behavior: contain;
+  }
+  .checkout[open] { animation: co-in 0.6s var(--ease-out) both; }
+  .checkout::backdrop { background: rgba(24, 17, 13, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .checkout[open]::backdrop { animation: fade 0.4s ease both; }
+  @keyframes co-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .co-top {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 24px 16px clamp(24px, 4vw, 48px);
+    background: rgba(253, 251, 247, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-light);
+  }
+  .co-brand { font-family: var(--serif); font-size: 1rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; }
+
+  .co-grid { display: grid; grid-template-columns: 7fr 5fr; }
+  .co-form { order: 1; display: grid; gap: 28px; align-content: start; padding: clamp(24px, 4vw, 48px); }
+  .co-summary {
+    order: 2; padding: clamp(24px, 4vw, 48px);
+    background: var(--oat); border-left: 1px solid var(--line-light);
+  }
+  .co-summary-title { font-size: 1.375rem; margin-bottom: 8px; }
+  .co-summary-toggle { display: none; }
+  .co-title { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+  .co-title:focus { outline: none; }
+
+  .co-lines :global(li) { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line-light); }
+  .co-lines :global(.co-thumb) { position: relative; }
+  .co-lines :global(.co-thumb img) { width: 52px; height: 64px; object-fit: cover; border-radius: var(--r-sm); background: #e9dfd4; }
+  .co-lines :global(.co-qty) {
+    position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px;
+    display: grid; place-items: center; border-radius: var(--r-pill);
+    background: var(--espresso); color: var(--foam); font-size: 0.75rem; font-weight: 700;
+  }
+  .co-lines :global(.co-name) { font-weight: 600; font-size: 0.9375rem; line-height: 1.3; }
+  .co-lines :global(.co-meta) { font-size: 0.8125rem; color: var(--mocha); }
+  .co-lines :global(.co-price) { font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+  .co-sums { display: grid; gap: 10px; margin-top: 20px; }
+  .co-sums .sum-row { color: var(--mocha); }
+  .co-sums .sum-total { color: var(--espresso); padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--line-light); }
+
+  .demo-badge {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; border-radius: var(--r-md);
+    background: var(--oat); border: 1px dashed #b9a493;
+    font-size: 0.8125rem; line-height: 1.5; color: var(--mocha);
+  }
+  .demo-badge svg { flex: none; margin-top: 2px; }
+  .demo-badge strong { color: var(--espresso); }
+
+  .express { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pay-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; border-radius: 10px; cursor: pointer;
+    font-family: var(--sans); font-size: 0.9375rem; font-weight: 600;
+    transition: transform 0.35s var(--ease-apple), box-shadow 0.35s var(--ease-apple), opacity 0.3s;
+  }
+  .pay-apple { background: #000; color: #fff; border: 1px solid #000; }
+  .pay-google { background: #fff; color: #1f1f1f; border: 1px solid #c9c2bb; }
+  .pay-btn:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .pay-btn:hover { transform: scale(1.02); box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.45); }
+  }
+  .or-sep { display: flex; align-items: center; gap: 16px; margin: -8px 0; font-size: 0.8125rem; color: var(--mocha); }
+  .or-sep::before, .or-sep::after { content: ''; flex: 1; height: 1px; background: var(--line-light); }
+
+  .co-section { display: grid; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .co-legend { padding: 0; margin-bottom: 4px; font-family: var(--serif); font-size: 1.25rem; }
+  .co-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .ship-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ship-opt { position: relative; }
+  .ship-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ship-card {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; height: 100%;
+    padding: 16px 18px; border-radius: var(--r-md); border: 1px solid #9c8778; background: #fff;
+    transition: border-color 0.3s var(--ease-apple), box-shadow 0.3s var(--ease-apple);
+  }
+  .ship-name { font-weight: 600; font-size: 0.9375rem; }
+  .ship-price { grid-row: 1; grid-column: 2; font-weight: 600; font-size: 0.9375rem; }
+  .ship-meta { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--mocha); }
+  .ship-opt input:checked + .ship-card { border-color: var(--espresso); box-shadow: inset 0 0 0 1px var(--espresso); }
+  .ship-opt input:focus-visible + .ship-card { box-shadow: 0 0 0 3px rgba(181, 133, 99, 0.45), inset 0 0 0 1px var(--espresso); }
+
+  .card-box { border: 1px solid #9c8778; border-radius: var(--r-md); background: #fff; overflow: hidden; }
+  .card-field { display: grid; gap: 2px; padding: 10px 16px; }
+  .card-field label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: var(--mocha); }
+  .card-split { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-light); }
+  .card-split .card-field + .card-field { border-left: 1px solid var(--line-light); }
+  .card-input-wrap { display: flex; align-items: center; gap: 12px; }
+  .card-input {
+    width: 100%; min-height: 32px; padding: 0; border: 0; background: transparent;
+    font-family: var(--sans); font-size: 1.0625rem; letter-spacing: 0.04em; color: var(--espresso);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-input:focus-visible { outline: 2px solid var(--caramel-deep); outline-offset: 4px; border-radius: 2px; }
+  .card-brand {
+    flex: none; padding: 3px 8px; border-radius: 4px;
+    background: #1a1f71; color: #fff; font-size: 0.75rem; font-weight: 800; font-style: italic; letter-spacing: 0.06em;
+  }
+  .card-hint { font-size: 0.8125rem; color: var(--mocha); }
+
+  .pay-submit { width: 100%; min-height: 56px; font-size: 1rem; }
+  .pay-spinner {
+    display: none; width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(253, 251, 247, 0.35); border-top-color: var(--foam);
+    animation: spin 0.8s linear infinite;
+  }
+  .pay-submit.is-busy .pay-spinner { display: inline-block; }
+  .pay-submit.is-busy { pointer-events: none; }
+  .pay-submit.is-paid { background-color: #2f6b45; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .co-form.is-busy .express, .co-form.is-busy .co-section { opacity: 0.55; pointer-events: none; transition: opacity 0.3s; }
+
+  /* Confirmation */
+  .co-done { display: grid; gap: 16px; justify-items: start; max-width: 640px; margin-inline: auto; padding: clamp(32px, 6vw, 64px) clamp(24px, 4vw, 48px); }
+  .co-done .eyebrow { color: #2f6b45; }
+  .done-mark { color: #2f6b45; margin-bottom: 8px; }
+  .done-mark .tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: tick 0.7s 0.2s var(--ease-out) forwards; }
+  @keyframes tick { to { stroke-dashoffset: 0; } }
+  .done-lead { color: var(--mocha); font-size: 1.0625rem; }
+  .done-meta { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px 0; border-block: 1px solid var(--line-light); margin-top: 8px; }
+  .done-meta dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: var(--mocha); }
+  .done-meta dd { margin: 4px 0 0; font-weight: 600; font-size: 0.9375rem; }
+  .done-lines { width: 100%; }
+  .co-done .sum-total { width: 100%; }
+  .done-note { font-size: 0.8125rem; color: var(--mocha); }
+
+  @media (max-width: 859px) {
+    .checkout { width: 100%; max-height: 100%; height: 100%; border-radius: 0; }
+    .co-grid { grid-template-columns: 1fr; }
+    .co-summary { order: 0; border-left: 0; border-bottom: 1px solid var(--line-light); padding-block: 8px; }
+    .co-summary-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .co-summary-toggle {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0;
+      border: 0; background: none; color: var(--espresso); font: 600 0.9375rem var(--sans); cursor: pointer;
+    }
+    .co-summary-toggle svg { transition: transform 0.35s var(--ease-apple); }
+    .co-summary-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+    .co-summary-toggle-total { margin-left: auto; font-family: var(--serif); font-size: 1.25rem; font-weight: 400; }
+    .co-summary-body[data-collapsed] { display: none; }
+    .co-summary-body { padding-bottom: 16px; }
+    .co-form { order: 1; }
+    .co-row, .ship-options { grid-template-columns: 1fr; }
+    .done-meta { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 479px) {
+    .drawer-head { padding-left: 24px; }
+    .drawer-body, .drawer-foot { padding-inline: 24px; }
+    .express { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer[open], .drawer.is-closing, .checkout[open], .cart-lines :global(li.is-new) { animation: none; }
+    .done-mark .tick { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
