@@ -30,7 +30,7 @@ import { cateringItems } from '../data/beans';
           <div class="field">
             <label for="cat-date">Event date</label>
             <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose an event date from the earliest day shown." aria-describedby="cat-date-hint cat-date-error" />
-            <p class="hint" id="cat-date-hint">24h minimum notice required.</p>
+            <p class="hint" id="cat-date-hint" data-cat-date-hint>Order by 3 PM for next-day catering.</p>
             <p class="field-error" id="cat-date-error" aria-live="polite"></p>
           </div>
           <div class="field">
@@ -90,11 +90,24 @@ import { cateringItems } from '../data/beans';
 
 <script>
   import { initForms } from '../scripts/forms';
-  import { lockDateInput } from '../scripts/dates';
+  import { lockDateInput, earliestDay, longDay, beforeCutoff } from '../scripts/dates';
   initForms();
-  // 24 hours' minimum notice; past days are never offered.
+  // Next-day catering with a 3 PM cutoff (Portland time); earlier days are never offered.
   const d = document.querySelector<HTMLInputElement>('[data-cat-date]');
-  if (d) lockDateInput(d, 365);
+  const hint = document.querySelector<HTMLElement>('[data-cat-date-hint]');
+  const refresh = () => {
+    if (!d) return;
+    lockDateInput(d, 365);
+    if (hint) {
+      hint.textContent = beforeCutoff()
+        ? `Order by 3 PM for next-day catering. Earliest: ${longDay(earliestDay())}.`
+        : `Past today’s 3 PM cutoff. Earliest: ${longDay(earliestDay())}.`;
+    }
+  };
+  refresh();
+  // A page left open past 3 PM (or midnight) moves the earliest day forward.
+  setInterval(refresh, 60_000);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refresh());
 </script>
 
 <style>

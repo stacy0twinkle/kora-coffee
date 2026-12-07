@@ -67,7 +67,7 @@ export const cateringItems = [
 ];
 
 /** Catering boxes: made to order, delivered locally. */
-export const shopNotice = '24h minimum notice required. Local delivery or in-cafe pickup.';
+export const shopNotice = 'Order by 3 PM for next-day delivery or pickup. Local delivery or in-cafe pickup.';
 /** Whole bean coffee: shipped by mail. */
 export const beansNotice = 'Ships within 1–2 business days. Nationwide US shipping or free in-cafe pickup. Paid securely via Stripe.';
 

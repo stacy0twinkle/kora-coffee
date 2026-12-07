@@ -1,9 +1,8 @@
-// Advance orders need 24 hours' notice. The earliest pickup/delivery day is
-// the Portland calendar day of "now + 24h"; if that moment falls after the
-// café closes (6 PM), the earliest day moves to the next day.
+// Catering is next-day: a request sent before 3 PM (Portland time) can be for
+// tomorrow. From 3 PM on, tomorrow is no longer offered; the earliest day is
+// the day after tomorrow. Today is never offered.
 export const TZ = 'America/Los_Angeles';
-export const NOTICE_HOURS = 24;
-export const CLOSE_HOUR = 18;
+export const CUTOFF_HOUR = 15;
 
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 const hourIn = (d: Date) =>
@@ -11,10 +10,12 @@ const hourIn = (d: Date) =>
 
 /** Earliest pickup/delivery day as a Date at noon UTC of that calendar day. */
 export function earliestDay(now = new Date()): Date {
-  const ready = new Date(now.getTime() + NOTICE_HOURS * 36e5);
-  const [y, m, d] = ymd(ready).split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + (hourIn(ready) >= CLOSE_HOUR ? 1 : 0), 12));
+  const [y, m, d] = ymd(now).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + (hourIn(now) >= CUTOFF_HOUR ? 2 : 1), 12));
 }
+
+/** True while a request can still be for tomorrow. */
+export const beforeCutoff = (now = new Date()) => hourIn(now) < CUTOFF_HOUR;
 
 /** yyyy-mm-dd for a Date built by earliestDay (calendar date, no shifting). */
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -39,6 +40,8 @@ export function lockDateInput(input: HTMLInputElement, daysAhead = 30) {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
   };
+  if (input.dataset.locked) return; // listeners once; min/max refresh on every call
+  input.dataset.locked = 'true';
   input.addEventListener('change', clamp);
   input.addEventListener('blur', clamp);
 }
