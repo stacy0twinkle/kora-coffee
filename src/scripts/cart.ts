@@ -1,14 +1,19 @@
+import { earliestDay, longDay } from './dates';
 /**
- * Kora Coffee demo store: cart drawer + simulated card checkout.
- * No payment provider is called; "Pay" simulates processing and shows a receipt.
- * On launch, the pay step is wired to the client's Stripe or Square account.
+ * Kora Coffee demo store: cart drawer with pickup/shipping choice and a
+ * checkout preview. No payment provider is called and no card data is asked
+ * for: "Continue to Payment" simulates the hand-off to Stripe Checkout and
+ * shows a confirmation. On launch it redirects to the client's Stripe/Square.
  */
 type SizeId = '12oz' | '2lb';
 interface Product { id: string; name: string; thumb: string; prices: Record<SizeId, number> }
-interface Config { catalog: Product[]; sizes: Record<SizeId, string>; deliveryFee: number; street: string }
+interface Config { catalog: Product[]; sizes: Record<SizeId, string>; shippingFee: number; freeShippingMin: number; street: string }
+type Ship = 'pickup' | 'shipping';
 interface Line { key: string; id: string; size: SizeId; grind: string; qty: number }
 
 const STORE_KEY = 'kora-cart-v1';
+const SHIP_KEY = 'kora-ship-v1';
+const ORDER_KEY = 'kora-order-no';
 const MAX_QTY = 10;
 const money = (n: number) => `$${n.toFixed(2)}`;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -27,6 +32,15 @@ export function initCart() {
   const unit = (l: Line) => product(l.id).prices[l.size];
   const count = () => lines.reduce((n, l) => n + l.qty, 0);
   const subtotal = () => lines.reduce((n, l) => n + unit(l) * l.qty, 0);
+  let ship: Ship = 'pickup';
+  try { if (localStorage.getItem(SHIP_KEY) === 'shipping') ship = 'shipping'; } catch { /* ignore */ }
+  const shipFee = () => (ship === 'shipping' && subtotal() < cfg.freeShippingMin ? cfg.shippingFee : 0);
+  const total = () => subtotal() + shipFee();
+  const shipName = () => (ship === 'shipping' ? 'US Standard Shipping' : 'Local Pickup');
+  const shipMeta = () =>
+    ship === 'shipping'
+      ? `Order by 3 PM PT and it ships the next morning, ${longDay(earliestDay())}.`
+      : `Ready at ${cfg.street} from ${longDay(earliestDay())} morning (order by 3 PM).`;
 
   // ---------- Elements ----------
   const drawer = document.querySelector<HTMLDialogElement>('[data-cart-drawer]')!;
@@ -40,7 +54,7 @@ export function initCart() {
   const payLabel = form.querySelector<HTMLElement>('[data-pay-label]')!;
   const payStatus = form.querySelector<HTMLElement>('[data-pay-status]')!;
   const addressField = form.querySelector<HTMLElement>('[data-address-field]')!;
-  const addressInput = form.querySelector<HTMLInputElement>('#co-address')!;
+  const addrInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-addr]'));
   const stepPay = checkout.querySelector<HTMLElement>('[data-co-step="pay"]')!;
   const stepDone = checkout.querySelector<HTMLElement>('[data-co-step="done"]')!;
   let lastTrigger: HTMLElement | null = null;
@@ -86,9 +100,35 @@ export function initCart() {
         </li>`;
       })
       .join('');
-    drawer.querySelector('[data-cart-subtotal]')!.textContent = money(subtotal());
+    renderShip();
     renderBadges();
   }
+
+  function renderShip() {
+    drawer.querySelectorAll<HTMLInputElement>('input[name="cart-ship"]').forEach((r) => (r.checked = r.value === ship));
+    const sub = subtotal();
+    const free = sub >= cfg.freeShippingMin;
+    drawer.querySelector('[data-ship-seg-price]')!.textContent = free ? 'Free' : money(cfg.shippingFee);
+    drawer.querySelector('[data-ship-detail]')!.textContent = shipMeta();
+    const fs = drawer.querySelector<HTMLElement>('[data-free-ship]')!;
+    fs.hidden = ship !== 'shipping';
+    fs.querySelector('[data-free-ship-note]')!.textContent = free
+      ? 'Your order ships free.'
+      : `Add ${money(cfg.freeShippingMin - sub)} more for free US shipping.`;
+    fs.querySelector<HTMLElement>('[data-free-bar]')!.style.width = `${Math.min(100, (sub / cfg.freeShippingMin) * 100)}%`;
+    drawer.querySelector('[data-cart-subtotal]')!.textContent = money(sub);
+    drawer.querySelector('[data-cart-ship-label]')!.textContent = ship === 'shipping' ? 'Shipping' : 'Pickup';
+    drawer.querySelector('[data-cart-ship]')!.textContent = shipFee() ? money(shipFee()) : 'Free';
+    drawer.querySelector('[data-cart-total]')!.textContent = money(total());
+  }
+  drawer.querySelectorAll<HTMLInputElement>('input[name="cart-ship"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      ship = r.value as Ship;
+      try { localStorage.setItem(SHIP_KEY, ship); } catch { /* ignore */ }
+      renderShip();
+      say(`${shipName()} selected. Total ${money(total())}.`);
+    }),
+  );
 
   const summaryLines = () =>
     lines
@@ -102,21 +142,20 @@ export function initCart() {
       })
       .join('');
 
-  const shipping = () => (form.elements.namedItem('ship') as RadioNodeList).value as 'pickup' | 'delivery';
-  const shipFee = () => (shipping() === 'delivery' ? cfg.deliveryFee : 0);
-  const total = () => subtotal() + shipFee();
 
   function renderCheckout() {
     checkout.querySelector('[data-co-lines]')!.innerHTML = summaryLines();
     checkout.querySelector('[data-co-subtotal]')!.textContent = money(subtotal());
-    checkout.querySelector('[data-co-ship-label]')!.textContent = shipping() === 'delivery' ? 'Local delivery' : 'Pickup';
+    checkout.querySelector('[data-co-ship-label]')!.textContent = ship === 'shipping' ? 'US Standard Shipping' : 'Local Pickup';
     checkout.querySelector('[data-co-ship]')!.textContent = shipFee() ? money(shipFee()) : 'Free';
     checkout.querySelector('[data-co-total]')!.textContent = money(total());
     checkout.querySelector('[data-co-total-mini]')!.textContent = money(total());
-    payLabel.textContent = `Pay ${money(total())}`;
-    const delivery = shipping() === 'delivery';
-    addressField.hidden = !delivery;
-    addressInput.required = delivery;
+    checkout.querySelector('[data-co-method-name]')!.textContent = `${shipName()} · ${shipFee() ? money(shipFee()) : 'Free'}`;
+    checkout.querySelector('[data-co-method-meta]')!.textContent = shipMeta();
+    payLabel.textContent = `Continue to Payment — ${money(total())}`;
+    const shipping = ship === 'shipping';
+    addressField.hidden = !shipping;
+    addrInputs.forEach((i) => (i.required = shipping));
   }
 
   // ---------- Cart mutations ----------
@@ -225,15 +264,21 @@ export function initCart() {
     checkout.close();
   }
   checkout.addEventListener('close', () => {
-    lock(false);
     if (!stepDone.hidden) showStep('pay');
+    if (drawer.open) return; // went back to the cart via "Change"
+    lock(false);
     lastTrigger?.focus();
   });
   checkout.addEventListener('click', (e) => { if (e.target === checkout && !form.classList.contains('is-busy')) closeCheckout(); });
   checkout.addEventListener('cancel', (e) => { if (form.classList.contains('is-busy')) e.preventDefault(); });
   checkout.querySelectorAll('[data-checkout-close]').forEach((b) => b.addEventListener('click', closeCheckout));
   drawer.querySelector('[data-checkout-open]')!.addEventListener('click', openCheckout);
-  form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'ship') renderCheckout(); });
+  // "Change" goes back to the cart drawer, where pickup/shipping is chosen.
+  form.querySelector('[data-co-change]')!.addEventListener('click', () => {
+    checkout.close();
+    openDrawer();
+    drawer.querySelector<HTMLInputElement>('input[name="cart-ship"]:checked')?.focus();
+  });
 
   // Mobile: order summary collapses behind a toggle.
   const sumToggle = checkout.querySelector<HTMLButtonElement>('[data-summary-toggle]')!;
@@ -249,13 +294,16 @@ export function initCart() {
   setSummary(false);
 
   // Validation: errors under each field, rechecked as the visitor types.
-  const fields = () => ['co-name', 'co-email', 'co-address'].map((id) => form.querySelector<HTMLInputElement>(`#${id}`)!);
+  const fields = () => [form.querySelector<HTMLInputElement>('#co-name')!, form.querySelector<HTMLInputElement>('#co-email')!, ...addrInputs];
   const check = (input: HTMLInputElement) => {
     const err = form.querySelector<HTMLElement>(`#${input.id}-error`)!;
     let ok = true;
     if (input.required) {
       const v = input.value.trim();
-      ok = input.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : v.length > 1;
+      ok = input.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+        : input.dataset.kind === 'state' ? /^[A-Za-z]{2}$/.test(v)
+        : input.dataset.kind === 'zip' ? /^\d{5}(-\d{4})?$/.test(v)
+        : v.length > 1;
     }
     input.setAttribute('aria-invalid', String(!ok));
     err.textContent = ok ? '' : input.dataset.msg || 'Required.';
@@ -263,36 +311,44 @@ export function initCart() {
   };
   fields().forEach((i) => i.addEventListener('input', () => i.getAttribute('aria-invalid') === 'true' && check(i)));
 
-  function pay(method: string) {
-    const name = (form.querySelector<HTMLInputElement>('#co-name')!.value || '').trim();
-    const email = (form.querySelector<HTMLInputElement>('#co-email')!.value || '').trim();
-    const delivery = shipping() === 'delivery';
-    const address = addressInput.value.trim();
+  function nextOrderNo() {
+    let n = 1042;
+    try { n = Math.max(1042, Number(localStorage.getItem(ORDER_KEY)) || 0); localStorage.setItem(ORDER_KEY, String(n + 1)); } catch { /* ignore */ }
+    return `#${n}`;
+  }
+
+  function submitOrder() {
+    const name = form.querySelector<HTMLInputElement>('#co-name')!.value.trim();
+    const email = form.querySelector<HTMLInputElement>('#co-email')!.value.trim();
+    const shipping = ship === 'shipping';
+    const [street, city, state, zip] = addrInputs.map((i) => i.value.trim());
+    const address = `${street}, ${city}, ${state.toUpperCase()} ${zip}`;
     const paid = total();
-    const orderNo = `KORA-${Math.floor(100000 + Math.random() * 900000)}`;
+    const fee = shipFee();
+    const orderNo = nextOrderNo();
     const receipt = summaryLines();
+    const day = longDay(earliestDay());
 
     form.classList.add('is-busy');
     payBtn.classList.add('is-busy');
-    payLabel.textContent = method === 'card' ? 'Processing…' : `Confirming with ${method}…`;
-    payStatus.textContent = 'Processing payment.';
+    payLabel.textContent = 'Redirecting to secure payment…';
+    payStatus.textContent = 'Redirecting to Stripe Checkout.';
 
     setTimeout(() => {
       payBtn.classList.remove('is-busy');
       payBtn.classList.add('is-paid');
-      payLabel.textContent = 'Payment approved';
-      payStatus.textContent = 'Payment approved.';
+      payLabel.textContent = 'Payment confirmed';
+      payStatus.textContent = 'Payment confirmed.';
     }, 1600);
 
     setTimeout(() => {
       const first = name.split(/\s+/)[0];
-      const ready = new Date(Date.now() + 24 * 36e5).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' });
       checkout.querySelector('[data-done-title]')!.textContent = first ? `Thank you, ${first}.` : 'Thank you.';
-      checkout.querySelector('[data-done-lead]')!.textContent = `Order ${orderNo} is confirmed. ${email ? `A receipt is on its way to ${email}.` : `Your receipt is in your ${method} wallet.`}`;
+      checkout.querySelector('[data-done-lead]')!.textContent = `Order ${orderNo} is confirmed. A receipt is on its way to ${email}.`;
       checkout.querySelector('[data-done-order]')!.textContent = orderNo;
-      checkout.querySelector('[data-done-method]')!.textContent = method === 'card' ? 'Visa •••• 4242' : method;
-      checkout.querySelector('[data-done-ship-label]')!.textContent = delivery ? 'Delivery' : 'Pickup';
-      checkout.querySelector('[data-done-ship]')!.textContent = delivery ? `${ready}, ${address}` : `From ${ready} · ${cfg.street}`;
+      checkout.querySelector('[data-done-method]')!.textContent = 'Stripe Checkout';
+      checkout.querySelector('[data-done-ship-label]')!.textContent = shipping ? `Shipping · ${fee ? money(fee) : 'Free'}` : 'Local Pickup · Free';
+      checkout.querySelector('[data-done-ship]')!.textContent = shipping ? `Ships ${day} to ${address}` : `${day} morning, ${cfg.street}`;
       checkout.querySelector('[data-done-lines]')!.innerHTML = receipt;
       checkout.querySelector('[data-done-total]')!.textContent = money(paid);
 
@@ -308,18 +364,12 @@ export function initCart() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (form.classList.contains('is-busy')) return;
-    const bad = fields().filter((i) => !i.closest('[hidden]')).map(check).indexOf(false);
-    if (bad !== -1) { fields().filter((i) => !i.closest('[hidden]'))[bad].focus(); return; }
-    pay('card');
+    const active = fields().filter((i) => !i.closest('[hidden]'));
+    const results = active.map(check);
+    const bad = results.indexOf(false);
+    if (bad !== -1) { active[bad].focus(); return; }
+    submitOrder();
   });
-  form.querySelectorAll<HTMLButtonElement>('[data-express]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (form.classList.contains('is-busy')) return;
-      // Wallets supply contact details; only a delivery address is still needed.
-      if (shipping() === 'delivery' && !check(addressInput)) { addressInput.focus(); return; }
-      pay(b.dataset.express!);
-    }),
-  );
 
   renderDrawer();
 }

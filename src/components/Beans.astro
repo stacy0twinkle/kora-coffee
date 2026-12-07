@@ -63,10 +63,10 @@ import { ph } from '../data/placeholders';
       <div class="reserve-intro" data-reveal>
         <p class="eyebrow">In-store pickup</p>
         <h3 class="reserve-title">Reserve for <em>in&#8209;store pickup</em></h3>
-        <p class="reserve-lead">Choose a roast and a day. Order at least 24 hours ahead: we grind it to order and hold it at the bar all that day. You pay when you collect.</p>
+        <p class="reserve-lead">Choose a roast and a day. Order by 3 PM and it’s ready the next morning: we grind it to order and hold it at the bar all that day. You pay when you collect.</p>
         <ol class="steps" role="list">
           <li><span aria-hidden="true">01</span>Pick a roast and grind</li>
-          <li><span aria-hidden="true">02</span>Choose a pickup day, at least 24 hours ahead</li>
+          <li><span aria-hidden="true">02</span>Choose a pickup day (order by 3 PM for the next morning)</li>
           <li><span aria-hidden="true">03</span>Collect at the bar and pay there</li>
         </ol>
       </div>
@@ -97,8 +97,8 @@ import { ph } from '../data/placeholders';
 
           <div class="field span-2">
             <label for="pickup-date">Pickup date</label>
-            <input class="input" type="date" id="pickup-date" name="date" required data-pickup-date data-error="pickup-date-error" data-msg="Choose a pickup day at least 24 hours from now." aria-describedby="pickup-date-hint pickup-date-error" />
-            <p class="field-hint" id="pickup-date-hint">Collect any time that day, 7 AM – 6 PM.</p>
+            <input class="input" type="date" id="pickup-date" name="date" required data-pickup-date data-error="pickup-date-error" data-msg="Choose a pickup day from the earliest date shown." aria-describedby="pickup-date-hint pickup-date-error" />
+            <p class="field-hint" id="pickup-date-hint">Order by 3 PM for next-morning pickup. Collect any time that day, 7 AM – 6 PM.</p>
             <p class="field-error" id="pickup-date-error" aria-live="polite"></p>
           </div>
 
@@ -148,19 +148,18 @@ import { ph } from '../data/placeholders';
 
 <script>
   import { initForms } from '../scripts/forms';
+  import { earliestDay, isoDay } from '../scripts/dates';
   initForms();
 
-  // Date limits: orders need 24 hours, so the earliest day is the one where
-  // "now + 24h" still falls before closing (6 PM Portland time). Up to 30 days out.
+  // Date limits: order by 3 PM (Portland) for the next morning. The earliest
+  // day is filled in by default; past and too-early days are blocked.
   const date = document.querySelector<HTMLInputElement>('[data-pickup-date]');
   if (date) {
-    const tz = 'America/Los_Angeles';
-    const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d);
-    const hour = (d: Date) => Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(d));
-    let earliest = new Date(Date.now() + 24 * 36e5);
-    if (hour(earliest) >= 18) earliest = new Date(earliest.getTime() + 864e5);
-    date.min = fmt(earliest);
-    date.max = fmt(new Date(earliest.getTime() + 30 * 864e5));
+    const first = earliestDay();
+    date.min = isoDay(first);
+    date.max = isoDay(new Date(first.getTime() + 30 * 864e5));
+    date.defaultValue = date.min; // survives form.reset()
+    if (!date.value || date.value < date.min) date.value = date.min;
   }
 
   // "Reserve this roast" preselects the roast in the form.

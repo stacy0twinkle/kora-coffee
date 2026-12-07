@@ -44,7 +44,7 @@ function checkField(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaEl
   } else {
     field.setAttribute('aria-invalid', 'true');
   }
-  if (err) err.textContent = ok ? '' : field.dataset.msg && field.validity.valueMissing ? field.dataset.msg : field.validationMessage;
+  if (err) err.textContent = ok ? '' : field.dataset.msg && (field.validity.valueMissing || field.validity.rangeUnderflow || field.validity.rangeOverflow) ? field.dataset.msg : field.validationMessage;
   return ok;
 }
 

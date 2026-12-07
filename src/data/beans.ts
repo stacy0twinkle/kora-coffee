@@ -46,6 +46,7 @@ export const sizes = [
 ] as const;
 export const grinds = ['Whole Bean', 'Espresso', 'Pour Over'] as const;
 export const shop = {
-  deliveryFee: 6, // local delivery within 3 miles
+  shippingFee: 6, // US Standard Shipping, flat rate
+  freeShippingMin: 45, // orders at or above this ship free
   currency: 'USD',
 };
