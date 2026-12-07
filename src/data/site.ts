@@ -17,7 +17,7 @@ export const site = {
   email: 'hello@kora-coffee.example',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=418+NW+11th+Ave+Portland+OR',
   // Point this at an online-ordering provider when one exists.
-  orderUrl: '/#reserve',
+  orderUrl: '/#beans',
   social: [
     // ASSUMED handles: replace with the real profiles.
     { label: 'Instagram', href: 'https://www.instagram.com/' },
@@ -38,7 +38,7 @@ export const site = {
 
 export const nav = [
   { label: 'Menu', href: '/#menu' },
-  { label: 'Beans & Pickup', href: '/#beans' },
+  { label: 'Shop Beans', href: '/#beans' },
   { label: 'Catering', href: '/#catering' },
   { label: 'Visit', href: '/#visit' },
 ];

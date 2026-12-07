@@ -128,6 +128,13 @@ const config = {
           <button class="co-change" type="button" data-co-change>Change</button>
         </div>
 
+        <div class="field" data-pickup-field>
+          <label for="co-pickup-date">Pickup day</label>
+          <input class="input" type="date" id="co-pickup-date" name="pickupDate" data-msg="Choose a pickup day from the earliest date shown." aria-describedby="co-pickup-date-hint co-pickup-date-error" />
+          <p class="co-hint" id="co-pickup-date-hint">Order by 3 PM for next-morning pickup. Collect any time that day, 7 AM – 6 PM.</p>
+          <p class="field-error" id="co-pickup-date-error" aria-live="polite"></p>
+        </div>
+
         <fieldset class="co-section" data-address-field hidden>
           <legend class="co-legend">Shipping address</legend>
           <div class="field">
@@ -361,6 +368,7 @@ const config = {
     font: 600 0.875rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
   }
   .co-row-3 { grid-template-columns: 2fr 1fr 1.2fr; }
+  .co-hint { margin-top: 6px; font-size: 0.8125rem; color: var(--mocha); }
   .co-pay { display: grid; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line-light); }
   .pay-line { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--mocha); }
   .pay-line svg { flex: none; }

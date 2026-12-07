@@ -1,4 +1,4 @@
-import { earliestDay, longDay } from './dates';
+import { earliestDay, longDay, lockDateInput } from './dates';
 /**
  * Kora Coffee demo store: cart drawer with pickup/shipping choice and a
  * checkout preview. No payment provider is called and no card data is asked
@@ -40,7 +40,7 @@ export function initCart() {
   const shipMeta = () =>
     ship === 'shipping'
       ? `Order by 3 PM PT and it ships the next morning, ${longDay(earliestDay())}.`
-      : `Ready at ${cfg.street} from ${longDay(earliestDay())} morning (order by 3 PM).`;
+      : `Collect at ${cfg.street} from ${longDay(earliestDay())} morning (order by 3 PM). Pick your day at checkout.`;
 
   // ---------- Elements ----------
   const drawer = document.querySelector<HTMLDialogElement>('[data-cart-drawer]')!;
@@ -55,6 +55,9 @@ export function initCart() {
   const payStatus = form.querySelector<HTMLElement>('[data-pay-status]')!;
   const addressField = form.querySelector<HTMLElement>('[data-address-field]')!;
   const addrInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-addr]'));
+  const pickupField = form.querySelector<HTMLElement>('[data-pickup-field]')!;
+  const pickupDate = form.querySelector<HTMLInputElement>('#co-pickup-date')!;
+  lockDateInput(pickupDate);
   const stepPay = checkout.querySelector<HTMLElement>('[data-co-step="pay"]')!;
   const stepDone = checkout.querySelector<HTMLElement>('[data-co-step="done"]')!;
   let lastTrigger: HTMLElement | null = null;
@@ -151,11 +154,13 @@ export function initCart() {
     checkout.querySelector('[data-co-total]')!.textContent = money(total());
     checkout.querySelector('[data-co-total-mini]')!.textContent = money(total());
     checkout.querySelector('[data-co-method-name]')!.textContent = `${shipName()} · ${shipFee() ? money(shipFee()) : 'Free'}`;
-    checkout.querySelector('[data-co-method-meta]')!.textContent = shipMeta();
+    checkout.querySelector('[data-co-method-meta]')!.textContent = ship === 'shipping' ? shipMeta() : `Collect at ${cfg.street}, 7 AM – 6 PM.`;
     payLabel.textContent = `Continue to Payment — ${money(total())}`;
     const shipping = ship === 'shipping';
     addressField.hidden = !shipping;
     addrInputs.forEach((i) => (i.required = shipping));
+    pickupField.hidden = shipping;
+    pickupDate.required = !shipping;
   }
 
   // ---------- Cart mutations ----------
@@ -294,13 +299,14 @@ export function initCart() {
   setSummary(false);
 
   // Validation: errors under each field, rechecked as the visitor types.
-  const fields = () => [form.querySelector<HTMLInputElement>('#co-name')!, form.querySelector<HTMLInputElement>('#co-email')!, ...addrInputs];
+  const fields = () => [form.querySelector<HTMLInputElement>('#co-name')!, form.querySelector<HTMLInputElement>('#co-email')!, pickupDate, ...addrInputs];
   const check = (input: HTMLInputElement) => {
     const err = form.querySelector<HTMLElement>(`#${input.id}-error`)!;
     let ok = true;
     if (input.required) {
       const v = input.value.trim();
-      ok = input.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+      ok = input.type === 'date' ? !!v && v >= input.min && v <= input.max
+        : input.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
         : input.dataset.kind === 'state' ? /^[A-Za-z]{2}$/.test(v)
         : input.dataset.kind === 'zip' ? /^\d{5}(-\d{4})?$/.test(v)
         : v.length > 1;
@@ -328,6 +334,7 @@ export function initCart() {
     const orderNo = nextOrderNo();
     const receipt = summaryLines();
     const day = longDay(earliestDay());
+    const pickDay = longDay(new Date(`${pickupDate.value}T12:00:00Z`));
 
     form.classList.add('is-busy');
     payBtn.classList.add('is-busy');
@@ -348,7 +355,7 @@ export function initCart() {
       checkout.querySelector('[data-done-order]')!.textContent = orderNo;
       checkout.querySelector('[data-done-method]')!.textContent = 'Stripe Checkout';
       checkout.querySelector('[data-done-ship-label]')!.textContent = shipping ? `Shipping · ${fee ? money(fee) : 'Free'}` : 'Local Pickup · Free';
-      checkout.querySelector('[data-done-ship]')!.textContent = shipping ? `Ships ${day} to ${address}` : `${day} morning, ${cfg.street}`;
+      checkout.querySelector('[data-done-ship]')!.textContent = shipping ? `Ships ${day} to ${address}` : `${pickDay}, 7 AM – 6 PM · ${cfg.street}`;
       checkout.querySelector('[data-done-lines]')!.innerHTML = receipt;
       checkout.querySelector('[data-done-total]')!.textContent = money(paid);
 
