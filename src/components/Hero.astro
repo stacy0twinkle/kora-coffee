@@ -23,7 +23,8 @@ import { site } from '../data/site';
     </p>
     <div class="hero-ctas hero-in" style="--d:1.1s">
       <a class="btn btn-cream" href="#menu">Explore Menu <span class="btn-arrow" aria-hidden="true">→</span></a>
-      <a class="btn btn-glass" href="/shop">Shop coffee beans</a>
+      <a class="btn btn-glass" href="/shop">Coffee beans</a>
+      <a class="btn btn-glass" href="/catering">Catering</a>
     </div>
   </div>
 
@@ -96,8 +97,9 @@ import { site } from '../data/site';
         radial-gradient(ellipse 90% 80% at 50% 55%, rgba(24, 17, 13, 0) 40%, rgba(24, 17, 13, 0.85) 100%);
     }
     .hero-content { gap: 22px; }
-    .hero-ctas { width: 100%; flex-direction: column; }
+    .hero-ctas { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
     .hero-ctas .btn { width: 100%; }
+    .hero-ctas .btn:first-child { grid-column: 1 / -1; }
     .hero-foot { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
   }
 </style>

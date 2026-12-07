@@ -46,6 +46,21 @@ const jsonLd = {
     <meta property="og:site_name" content={site.name} />
     <meta name="twitter:card" content="summary" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // On a page refresh, start at the top (hero) instead of jumping back to
+      // #menu or the last scroll position. Links like /#menu still work.
+      (function () {
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (!nav || nav.type !== 'reload' || !('scrollRestoration' in history)) return;
+        history.scrollRestoration = 'manual';
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        var top = function () { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); };
+        top();
+        addEventListener('DOMContentLoaded', top);
+        addEventListener('load', function () { top(); requestAnimationFrame(top); setTimeout(top, 60); });
+        addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+      })();
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
