@@ -56,6 +56,13 @@ html {
   scroll-padding-top: calc(var(--header-h) + 24px);
   background: var(--espresso);
 }
+/* Text selection: off across the site for a cleaner, app-like feel; on where
+   visitors need to copy something (menu, address, hours, email, policy text,
+   order confirmations) and always in form fields. */
+body { -webkit-user-select: none; user-select: none; }
+#menu, #visit, .selectable, .privacy, .done-meta, .done-lead, .request-confirm,
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; }
+
 body {
   font-family: var(--sans);
   font-size: 1rem;
