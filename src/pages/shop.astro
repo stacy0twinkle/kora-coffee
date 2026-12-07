@@ -2,37 +2,34 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Beans from '../components/Beans.astro';
-import Catering from '../components/Catering.astro';
 import Footer from '../components/Footer.astro';
 import Cart from '../components/Cart.astro';
 
 ---
 <Base
-  title="Catering & Beans · Kora Coffee, Portland"
-  description="Order Kora whole bean coffee and office catering boxes ahead, paid securely online. Local delivery or pickup at the café in Portland’s Pearl District."
+  title="Whole Bean Coffee · Kora Coffee, Portland"
+  description="Fresh-roasted Kora whole bean coffee in 12 oz and 2 lb bags. Nationwide US shipping in 1–2 business days or free pickup at the café in Portland’s Pearl District."
 >
   <Header page="shop" />
   <main id="main" tabindex="-1">
     <section class="shop-head band-oat" aria-labelledby="shop-title">
       <div class="container shop-head-grid">
         <div class="shop-head-copy">
-          <p class="eyebrow" data-reveal>Catering &amp; Beans · Advance orders</p>
-          <h1 id="shop-title" class="display shop-title" data-reveal style="--i:1">Order ahead, <em>paid online.</em></h1>
-          <p class="lead" data-reveal style="--i:2">Fresh-roasted whole bean coffee and office catering boxes, ready for local delivery or pickup at the café.</p>
+          <p class="eyebrow" data-reveal>Whole bean coffee · Roasted in Portland</p>
+          <h1 id="shop-title" class="display shop-title" data-reveal style="--i:1">Kora coffee, <em>at home.</em></h1>
+          <p class="lead" data-reveal style="--i:2">Three roasts in 12 oz and 2 lb bags, ground to order or left whole. Shipped across the US or ready to collect at the café.</p>
           <nav class="shop-jump" aria-label="On this page" data-reveal style="--i:3">
-            <a class="btn btn-dark btn-sm" href="#beans">Whole bean coffee</a>
-            <a class="btn btn-outline-dark btn-sm" href="#catering">Office catering</a>
+            <a class="btn btn-dark btn-sm" href="#beans">Shop the roasts</a>
           </nav>
         </div>
         <dl class="shop-notice" aria-label="How orders work" data-reveal style="--i:2">
-          <div><dt>Whole bean coffee</dt><dd>Ships within 1–2 business days. Nationwide US shipping or free in-cafe pickup.</dd></div>
-          <div><dt>Office catering</dt><dd>24h minimum notice required. Local delivery or in-cafe pickup.</dd></div>
+          <div><dt>Shipping</dt><dd>Ships within 1–2 business days. Nationwide US shipping, $6 flat, free from $45.</dd></div>
+          <div><dt>Pickup</dt><dd>Free in-cafe pickup at 418 NW 11th Ave.</dd></div>
           <div><dt>Payment</dt><dd>Paid securely via Stripe.</dd></div>
         </dl>
       </div>
     </section>
     <Beans />
-    <Catering />
   </main>
   <Footer />
   <Cart />

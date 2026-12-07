@@ -48,10 +48,7 @@ export const sizes = [
   { id: '2lb', label: '2 lb' },
 ] as const;
 export const grinds = ['Whole Bean', 'Espresso', 'Pour Over'] as const;
-/**
- * Catering boxes, sold through the same cart (ASSUMED prices).
- * `status` mirrors the Stripe product: 'archived' renders as Sold Out.
- */
+/** Catering menu shown on /catering (ASSUMED prices). Ordered by request, quoted by email. */
 export const cateringItems = [
   {
     id: 'traveler-box',
@@ -70,7 +67,7 @@ export const cateringItems = [
 ];
 
 /** Catering boxes: made to order, delivered locally. */
-export const shopNotice = '24h minimum notice required. Local delivery or in-cafe pickup. Paid securely via Stripe.';
+export const shopNotice = '24h minimum notice required. Local delivery or in-cafe pickup.';
 /** Whole bean coffee: shipped by mail. */
 export const beansNotice = 'Ships within 1–2 business days. Nationwide US shipping or free in-cafe pickup. Paid securely via Stripe.';
 

@@ -5,7 +5,7 @@ interface Props { page?: Page }
 const { page = 'other' } = Astro.props;
 const showCart = page === 'shop';
 ---
-<header class:list={["site-header", { "is-solid": page === "shop" }]} data-header>
+<header class:list={["site-header", { "is-solid": page === "shop" || page === "catering" }]} data-header>
   <div class="header-bar">
     <a class="wordmark" href="/" aria-label="Kora Coffee, home">Kora Coffee</a>
 

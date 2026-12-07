@@ -42,9 +42,10 @@ export const site = {
   },
 } as const;
 
-export type Page = 'home' | 'shop' | 'other';
+export type Page = 'home' | 'shop' | 'catering' | 'other';
 export const nav: { label: string; href: string; page: Page }[] = [
   { label: 'Menu', href: '/#menu', page: 'home' },
-  { label: 'Catering & Beans', href: '/shop', page: 'shop' },
+  { label: 'Coffee Beans', href: '/shop', page: 'shop' },
+  { label: 'Catering', href: '/catering', page: 'catering' },
   { label: 'Visit', href: '/#visit', page: 'other' },
 ];

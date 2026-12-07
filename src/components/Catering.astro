@@ -1,190 +1,141 @@
 ---
-import { Image } from 'astro:assets';
-import { ph } from '../data/placeholders';
-import cateringPhoto from '../assets/photos/catering.jpg';
 import { site } from '../data/site';
-import { cateringItems, shopNotice } from '../data/beans';
+import { cateringItems } from '../data/beans';
 ---
-<section id="catering" class="catering band-sand section" aria-labelledby="catering-title">
+<section id="request" class="catering band-sand section" aria-labelledby="catering-title">
   <div class="container catering-grid">
     <div class="catering-copy">
-      <p class="eyebrow" data-reveal>Office catering · Pearl District &amp; downtown</p>
-      <h2 id="catering-title" class="h2" data-reveal style="--i:1">Coffee for your <em>morning meeting</em></h2>
-      <p class="lead" data-reveal style="--i:2">Coffee boxes and pastry platters, delivered hot and on time within three miles of the café or ready to collect at the bar.</p>
-      <p class="catering-notice" data-reveal style="--i:2">{shopNotice}</p>
+      <p class="eyebrow" data-reveal>Catering menu</p>
+      <h2 id="catering-title" class="h2" data-reveal style="--i:1">Coffee boxes and <em>pastry platters</em></h2>
+      <p class="lead" data-reveal style="--i:2">Pick what you need in the request. We confirm the order and send a secure Stripe payment link.</p>
 
       <ul class="offers" role="list" data-reveal style="--i:3">
         {cateringItems.map((c) => (
           <li>
             <div><h3>{c.name}</h3><p>{c.desc}</p></div>
-            <form class="offer-buy" id={`buy-${c.id}`} data-add-to-cart data-id={c.id} aria-label={`Add ${c.name} to cart`}>
-              <input type="hidden" name="size" value="each" />
-              <p class="offer-price">${c.price}</p>
-              <button class="btn btn-dark btn-sm offer-add" type="submit" data-add-label>
-                <span data-add-text>Add to cart</span>
-              </button>
-            </form>
+            <p class="offer-price">${c.price}</p>
           </li>
         ))}
       </ul>
-
-      <div class="catering-more" data-reveal style="--i:4">
-        <p>Feeding more than 24, or need a custom spread?</p>
-        <button class="btn btn-outline-dark" type="button" data-open-dialog="catering-dialog" aria-haspopup="dialog">
-          Plan a catering order <span class="btn-arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
+      <p class="catering-more" data-reveal style="--i:4">Feeding more than 24, or need a custom spread? Tell us in the notes.</p>
     </div>
 
-    <div class="catering-art" data-reveal="mask" style="--i:1">
-      <div class="catering-art-inner"><div class="catering-photo ph" data-depth="0.05" style={`--ph:url(${ph.catering})`}><Image src={cateringPhoto} alt="Croissants and pastries on plates around a latte on a café table" widths={[480, 800, 1200, 1600]} sizes="(max-width: 899px) 92vw, 520px" /></div></div>
+    <div class="request-card on-light" data-reveal style="--i:2">
+      <form class="request-form" data-kora-form="catering" data-endpoint={site.endpoints.catering} aria-labelledby="request-title">
+        <div>
+          <h3 id="request-title" class="request-title">Request a catering order</h3>
+          <p class="request-lead">We reply within one business day with a quote.</p>
+        </div>
+        <div class="request-grid">
+          <div class="field">
+            <label for="cat-date">Event date</label>
+            <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose an event date from the earliest day shown." aria-describedby="cat-date-hint cat-date-error" />
+            <p class="hint" id="cat-date-hint">24h minimum notice required.</p>
+            <p class="field-error" id="cat-date-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="cat-guests">Guest count</label>
+            <input class="input" type="number" id="cat-guests" name="guests" min="6" max="300" step="1" inputmode="numeric" required data-error="cat-guests-error" data-msg="Enter how many guests to plan for, from 6." aria-describedby="cat-guests-hint cat-guests-error" />
+            <p class="hint" id="cat-guests-hint">Minimum 6 guests.</p>
+            <p class="field-error" id="cat-guests-error" aria-live="polite"></p>
+          </div>
+          <fieldset class="field span-2 choice">
+            <legend>What you need</legend>
+            <div class="choice-row">
+              {cateringItems.map((c) => (
+                <label class="check"><input type="checkbox" name="items" value={c.name} /> <span>{c.name}</span></label>
+              ))}
+              <label class="check"><input type="checkbox" name="items" value="Custom spread" /> <span>Custom spread</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field span-2 choice">
+            <legend>Delivery or pickup</legend>
+            <div class="choice-row">
+              <label class="check"><input type="radio" name="fulfilment" value="Local delivery" checked /> <span>Local delivery</span></label>
+              <label class="check"><input type="radio" name="fulfilment" value="In-cafe pickup" /> <span>In-cafe pickup</span></label>
+            </div>
+            <p class="hint">Delivery within 3 miles of the café, 7 – 11 AM.</p>
+          </fieldset>
+          <div class="field">
+            <label for="cat-name">Name</label>
+            <input class="input" type="text" id="cat-name" name="name" autocomplete="name" required data-error="cat-name-error" data-msg="Enter your name." aria-describedby="cat-name-error" />
+            <p class="field-error" id="cat-name-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="cat-email">Email</label>
+            <input class="input" type="email" id="cat-email" name="email" autocomplete="email" required data-error="cat-email-error" data-msg="Enter an email so we can send your quote." aria-describedby="cat-email-error" />
+            <p class="field-error" id="cat-email-error" aria-live="polite"></p>
+          </div>
+          <div class="field span-2">
+            <label for="cat-notes">Notes <span class="optional">(optional)</span></label>
+            <textarea class="input" id="cat-notes" name="notes" rows="3" placeholder="Delivery address, start time, dietary needs"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="cat-website">Leave this empty</label>
+            <input type="text" id="cat-website" name="company_website" tabindex="-1" autocomplete="off" />
+          </div>
+        </div>
+        <button class="btn btn-dark request-submit" type="submit">Send request <span class="btn-arrow" aria-hidden="true">→</span></button>
+        <p class="form-status" role="alert" data-form-status></p>
+      </form>
+
+      <div class="request-confirm" data-confirm-for="catering" hidden>
+        <h3 class="request-title" tabindex="-1" data-confirm-focus>Thanks, we’ve got it.</h3>
+        <p>We’ll email <strong data-field="email"></strong> within one business day with a quote for <span data-field="guests"></span> guests on <span data-field="eventDate" data-format="date"></span>.</p>
+        <button class="btn btn-outline-dark" type="button" data-reset>Send another request</button>
+      </div>
     </div>
   </div>
 </section>
 
-<dialog class="modal on-light" id="catering-dialog" aria-labelledby="catering-dialog-title" data-modal>
-  <div class="modal-inner">
-    <div class="modal-head">
-      <div>
-        <p class="eyebrow">Catering inquiry</p>
-        <h2 id="catering-dialog-title" class="modal-title">Plan a catering order</h2>
-      </div>
-      <button class="modal-close" type="button" data-close-dialog aria-label="Close catering inquiry">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-      </button>
-    </div>
-
-    <form class="modal-form" data-kora-form="catering" data-endpoint={site.endpoints.catering}>
-      <p class="modal-lead">Tell us the basics. We reply within one business day with a quote.</p>
-      <div class="modal-grid">
-        <div class="field">
-          <label for="cat-date">Event date</label>
-          <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose an event date from the earliest day shown." aria-describedby="cat-date-hint cat-date-error" />
-          <p class="field-hint" id="cat-date-hint">24h minimum notice required.</p>
-          <p class="field-error" id="cat-date-error" aria-live="polite"></p>
-        </div>
-        <div class="field">
-          <label for="cat-guests">Guest count</label>
-          <input class="input" type="number" id="cat-guests" name="guests" min="6" max="300" step="1" inputmode="numeric" required data-error="cat-guests-error" data-msg="Enter how many guests to plan for." aria-describedby="cat-guests-error cat-guests-hint" />
-          <p class="hint" id="cat-guests-hint">Minimum 6 guests.</p>
-          <p class="field-error" id="cat-guests-error" aria-live="polite"></p>
-        </div>
-        <div class="field span-2">
-          <label for="cat-email">Contact email</label>
-          <input class="input" type="email" id="cat-email" name="email" autocomplete="email" required data-error="cat-email-error" data-msg="Enter an email so we can send your quote." aria-describedby="cat-email-error" />
-          <p class="field-error" id="cat-email-error" aria-live="polite"></p>
-        </div>
-        <div class="field span-2">
-          <label for="cat-notes">Notes <span class="optional">(optional)</span></label>
-          <textarea class="input" id="cat-notes" name="notes" rows="4" placeholder="Delivery address, start time, dietary needs" aria-describedby="cat-notes-hint"></textarea>
-          <p class="hint" id="cat-notes-hint">Delivery address, start time and any dietary needs help us quote accurately.</p>
-        </div>
-        <div class="hp" aria-hidden="true">
-          <label for="cat-website">Leave this empty</label>
-          <input type="text" id="cat-website" name="company_website" tabindex="-1" autocomplete="off" />
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-dark" type="submit">Send inquiry <span class="btn-arrow" aria-hidden="true">→</span></button>
-        <button class="btn btn-outline-dark" type="button" data-close-dialog>Cancel</button>
-      </div>
-      <p class="form-status" role="alert" data-form-status></p>
-    </form>
-
-    <div class="modal-confirm" data-confirm-for="catering" hidden>
-      <h3 class="modal-title" tabindex="-1" data-confirm-focus>Thanks, we’ve got it.</h3>
-      <p>We’ll email <strong data-field="email"></strong> within one business day with a quote for <span data-field="guests"></span> guests on <span data-field="eventDate" data-format="date"></span>.</p>
-      <div class="modal-actions">
-        <button class="btn btn-dark" type="button" data-close-dialog>Done</button>
-        <button class="btn btn-outline-dark" type="button" data-reset>Send another inquiry</button>
-      </div>
-    </div>
-  </div>
-</dialog>
-
 <script>
-  import { initForms, initDialogs } from '../scripts/forms';
-  initForms();
-  initDialogs();
+  import { initForms } from '../scripts/forms';
   import { lockDateInput } from '../scripts/dates';
-  // Same rule as shop orders: 24 hours' minimum notice.
+  initForms();
+  // 24 hours' minimum notice; past days are never offered.
   const d = document.querySelector<HTMLInputElement>('[data-cat-date]');
   if (d) lockDateInput(d, 365);
 </script>
 
 <style>
-  .catering { overflow: hidden; }
-  .field-hint { margin-top: 6px; font-size: 0.875rem; color: var(--mocha); }
-  .catering-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(48px, 7vw, 112px); align-items: center; }
+  .catering-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(48px, 6vw, 96px); align-items: start; }
   .catering-copy { display: grid; gap: 24px; justify-items: start; }
   .catering .h2 em { color: #3a2418; }
-  .catering .lead { color: #1f1510; }
-  .offers { width: 100%; display: grid; border-top: 1px solid rgba(24, 17, 13, 0.3); margin-block: 8px 16px; }
-  .offers li { display: flex; justify-content: space-between; gap: 24px; padding: 20px 0; border-bottom: 1px solid rgba(24, 17, 13, 0.3); }
+  .catering .lead, .catering-more { color: #1f1510; }
+  .offers { width: 100%; display: grid; border-top: 1px solid rgba(24, 17, 13, 0.3); }
+  .offers li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 20px 0; border-bottom: 1px solid rgba(24, 17, 13, 0.3); }
   .offers h3 { font-size: 1.375rem; margin-bottom: 4px; }
   .offers p { color: #1f1510; }
-  .offer-price { font-family: var(--serif); font-size: 1.5rem; }
-  .offers li { align-items: center; }
-  .offer-buy { display: grid; justify-items: end; gap: 8px; flex: none; }
-  .offer-add { min-width: 136px; }
-  .catering-notice { font-size: 0.9375rem; color: #1f1510; padding-left: 16px; border-left: 2px solid var(--espresso); }
-  .catering-more { display: grid; gap: 12px; justify-items: start; }
-  .catering-more p { color: #1f1510; }
-  .catering-art { position: relative; }
-  .catering-art-inner { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: #8f6440; }
-  .catering-photo { position: absolute; inset: -8% 0; }
-  .catering-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .offer-price { font-family: var(--serif); font-size: 1.5rem; flex: none; }
 
-  /* Modal */
-  .modal {
-    width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 32px);
-    margin: auto; padding: 0; border: 0;
-    border-radius: var(--r-md);
-    background: var(--foam); color: var(--espresso);
-    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6);
-    overflow: auto;
-  }
-  .modal[open] { animation: modal-in 0.6s var(--ease-out) both; }
-  .modal::backdrop { background: rgba(24, 17, 13, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .modal[open]::backdrop { animation: fade 0.4s ease both; }
-  @keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-  .modal-inner { padding: clamp(24px, 5vw, 48px); display: grid; gap: 24px; }
-  .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
-  .modal-head .eyebrow { color: var(--mocha); margin-bottom: 8px; }
-  .modal-title { font-size: clamp(1.75rem, 3.2vw, 2.25rem); }
-  .modal-title:focus { outline: none; }
-  .modal-close {
-    flex: none; width: 48px; height: 48px; border-radius: 50%;
-    border: 1px solid var(--line-light); background: transparent; display: grid; place-items: center;
-    transition: background-color 0.3s, transform 0.4s var(--ease-out);
-  }
-  .modal-close:hover { background: var(--oat); transform: rotate(90deg); }
-  .modal-form { display: grid; gap: 24px; }
-  .modal-lead, .modal-confirm p { color: var(--mocha); }
-  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .request-card { background: var(--foam); color: var(--espresso); border-radius: var(--r-md); padding: clamp(24px, 4vw, 48px); box-shadow: 0 30px 60px -40px rgba(24, 17, 13, 0.5); }
+  .request-form, .request-confirm { display: grid; gap: 24px; }
+  .request-title { font-size: clamp(1.625rem, 2.6vw, 2rem); }
+  .request-title:focus { outline: none; }
+  .request-lead, .request-confirm p { color: var(--mocha); margin-top: 8px; }
+  .request-confirm strong { color: var(--espresso); }
+  .request-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .span-2 { grid-column: 1 / -1; }
-  .hint { font-size: 0.8125rem; color: var(--mocha); }
+  .choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choice legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 0.9375rem; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-light); border-radius: 999px; cursor: pointer; font-size: 0.9375rem; }
+  .check input { accent-color: var(--espresso); width: 18px; height: 18px; margin: 0; }
+  .check:has(input:checked) { border-color: var(--espresso); background: var(--oat); }
+  .check:has(input:focus-visible) { outline: 2px solid var(--caramel); outline-offset: 2px; }
+  .hint { margin-top: 6px; font-size: 0.8125rem; color: var(--mocha); }
   .optional { font-weight: 400; color: var(--mocha); }
-  .modal-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .request-submit { justify-self: start; }
   .form-status { color: #a3341c; }
   .form-status:empty { display: none; }
-  .modal-confirm { display: grid; gap: 20px; }
-  .modal-confirm strong { color: var(--espresso); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  :global(html.has-modal) { overflow: hidden; }
 
   @media (max-width: 899px) {
     .catering-grid { grid-template-columns: 1fr; }
-    .catering-art { order: -1; width: 100%; max-width: 560px; }
-    .catering-art-inner { aspect-ratio: 4 / 3; }
   }
   @media (max-width: 559px) {
-    .modal-grid { grid-template-columns: 1fr; }
-    .modal-actions .btn, .catering-copy .btn { width: 100%; }
-    .catering-copy > div:last-child { width: 100%; }
-    .offers li { flex-direction: column; align-items: stretch; }
-    .offer-buy { grid-template-columns: 1fr auto; align-items: center; justify-items: start; }
-    .catering-copy .offer-add { width: auto; }
+    .request-grid { grid-template-columns: 1fr; }
+    .request-submit, .request-confirm .btn { width: 100%; }
+    .check { flex: 1 1 100%; }
   }
 </style>

@@ -1,8 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import { roasts, sizes, shop, cateringItems, beansNotice } from '../data/beans';
+import { roasts, sizes, shop, beansNotice } from '../data/beans';
 import { site } from '../data/site';
-import cateringPhoto from '../assets/photos/catering.jpg';
 
 // Catalog handed to the client script: names, prices, small thumbnails.
 const catalog = await Promise.all(
@@ -16,16 +15,6 @@ const catalog = await Promise.all(
       soldOut: r.status === 'archived',
     };
   }),
-);
-const cateringThumb = await getImage({ src: cateringPhoto, width: 160, height: 200, format: 'webp' });
-catalog.push(
-  ...cateringItems.map((c) => ({
-    id: c.id,
-    name: c.name,
-    thumb: cateringThumb.src,
-    prices: { each: c.price } as any,
-    soldOut: c.status === 'archived',
-  })),
 );
 const config = {
   catalog,
