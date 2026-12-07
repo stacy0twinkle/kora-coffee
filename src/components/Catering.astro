@@ -45,9 +45,14 @@ import { cateringItems } from '../data/beans';
               {cateringItems.map((c) => (
                 <label class="check"><input type="checkbox" name="items" value={c.name} /> <span>{c.name}</span></label>
               ))}
-              <label class="check"><input type="checkbox" name="items" value="Custom spread" /> <span>Custom spread</span></label>
+              <label class="check"><input type="checkbox" name="items" value="Custom spread" data-custom-toggle /> <span>Custom spread</span></label>
             </div>
           </fieldset>
+          <div class="field span-2" data-custom-field hidden>
+            <label for="cat-custom">What would you like?</label>
+            <textarea class="input" id="cat-custom" name="customRequest" rows="3" required disabled placeholder="E.g. 40 breakfast sandwiches, 2 coffee boxes, oat milk lattes for 10" data-error="cat-custom-error" data-msg="Tell us what you’d like in your custom spread." aria-describedby="cat-custom-error"></textarea>
+            <p class="field-error" id="cat-custom-error" aria-live="polite"></p>
+          </div>
           <fieldset class="field span-2 choice">
             <legend>Delivery or pickup</legend>
             <div class="choice-row">
@@ -126,6 +131,20 @@ import { cateringItems } from '../data/beans';
   form?.addEventListener('change', (e) => (e.target as HTMLInputElement).name === 'fulfilment' && syncFulfil());
   form?.addEventListener('reset', () => setTimeout(syncFulfil));
   syncFulfil();
+
+  // "Custom spread" opens a field to describe exactly what they want.
+  const customToggle = form?.querySelector<HTMLInputElement>('[data-custom-toggle]');
+  const customField = form?.querySelector<HTMLElement>('[data-custom-field]');
+  const custom = form?.querySelector<HTMLTextAreaElement>('#cat-custom');
+  const syncCustom = (focus = false) => {
+    if (!customToggle || !customField || !custom) return;
+    customField.hidden = !customToggle.checked;
+    custom.disabled = !customToggle.checked;
+    if (customToggle.checked && focus) custom.focus();
+  };
+  customToggle?.addEventListener('change', () => syncCustom(true));
+  form?.addEventListener('reset', () => setTimeout(() => syncCustom()));
+  syncCustom();
   // A page left open past 3 PM (or midnight) moves the earliest day forward.
   setInterval(refresh, 60_000);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refresh());
