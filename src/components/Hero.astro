@@ -77,6 +77,8 @@ import { site } from '../data/site';
   .hero-title .line > span { display: inline-block; animation: line-up 1.4s var(--ease-out) both; animation-delay: var(--d); }
   @keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
 
+  /* Hero text can't be selected or copied (no highlight, no iOS copy callout). */
+  .hero-content, .hero-foot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .hero-content .eyebrow { color: #e8cfb2; }
   .hero-sub { font-size: var(--lead); line-height: 1.6; max-width: 32em; color: #efe6db; }
   .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
