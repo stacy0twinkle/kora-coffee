@@ -54,8 +54,13 @@ import { cateringItems } from '../data/beans';
               <label class="check"><input type="radio" name="fulfilment" value="Local delivery" checked /> <span>Local delivery</span></label>
               <label class="check"><input type="radio" name="fulfilment" value="In-cafe pickup" /> <span>In-cafe pickup</span></label>
             </div>
-            <p class="hint">Delivery within 3 miles of the café, 7 – 11 AM.</p>
+            <p class="hint" data-fulfil-hint>Delivery within 3 miles of the café, 7 – 11 AM.</p>
           </fieldset>
+          <div class="field span-2" data-address-field>
+            <label for="cat-address">Delivery address</label>
+            <input class="input" type="text" id="cat-address" name="address" autocomplete="street-address" required data-error="cat-address-error" data-msg="Enter the delivery address, including suite or floor." aria-describedby="cat-address-error" />
+            <p class="field-error" id="cat-address-error" aria-live="polite"></p>
+          </div>
           <div class="field">
             <label for="cat-name">Name</label>
             <input class="input" type="text" id="cat-name" name="name" autocomplete="name" required data-error="cat-name-error" data-msg="Enter your name." aria-describedby="cat-name-error" />
@@ -68,7 +73,7 @@ import { cateringItems } from '../data/beans';
           </div>
           <div class="field span-2">
             <label for="cat-notes">Notes <span class="optional">(optional)</span></label>
-            <textarea class="input" id="cat-notes" name="notes" rows="3" placeholder="Delivery address, start time, dietary needs"></textarea>
+            <textarea class="input" id="cat-notes" name="notes" rows="3" placeholder="Start time, dietary needs, anything else"></textarea>
           </div>
           <div class="hp" aria-hidden="true">
             <label for="cat-website">Leave this empty</label>
@@ -105,6 +110,22 @@ import { cateringItems } from '../data/beans';
     }
   };
   refresh();
+
+  // Address only for local delivery; pickup is collected at the café.
+  const form = document.querySelector<HTMLFormElement>('form[data-kora-form="catering"]');
+  const addrField = form?.querySelector<HTMLElement>('[data-address-field]');
+  const addr = form?.querySelector<HTMLInputElement>('#cat-address');
+  const fulfilHint = form?.querySelector<HTMLElement>('[data-fulfil-hint]');
+  const syncFulfil = () => {
+    if (!form || !addrField || !addr) return;
+    const delivery = form.querySelector<HTMLInputElement>('input[name="fulfilment"]:checked')?.value !== 'In-cafe pickup';
+    addrField.hidden = !delivery;
+    addr.disabled = !delivery; // disabled fields are skipped by validation and not sent
+    if (fulfilHint) fulfilHint.textContent = delivery ? 'Delivery within 3 miles of the café, 7 – 11 AM.' : 'Collect at the bar any time, 7 AM – 6 PM.';
+  };
+  form?.addEventListener('change', (e) => (e.target as HTMLInputElement).name === 'fulfilment' && syncFulfil());
+  form?.addEventListener('reset', () => setTimeout(syncFulfil));
+  syncFulfil();
   // A page left open past 3 PM (or midnight) moves the earliest day forward.
   setInterval(refresh, 60_000);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && refresh());
