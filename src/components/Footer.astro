@@ -1,5 +1,6 @@
 ---
 import { site, nav } from '../data/site';
+import PosButton from './PosButton.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer band-espresso" aria-labelledby="footer-title">
@@ -8,7 +9,7 @@ const year = new Date().getFullYear();
       <div class="footer-brand">
         <h2 id="footer-title" class="footer-mark">Kora Coffee</h2>
         <p>{site.tagline}</p>
-        <a class="btn btn-cream btn-sm" href={site.orderUrl}>Order Ahead</a>
+        <PosButton class="btn btn-cream btn-sm" />
       </div>
 
       <nav class="footer-col" aria-label="Footer">
@@ -45,6 +46,7 @@ const year = new Date().getFullYear();
       <p>© {year} Kora Coffee. Roasted in Portland, Oregon.</p>
       <p>Photography: <a class="link" href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash<span class="sr-only"> (opens in a new tab)</span></a> (stand-ins) · <a class="link" href="/privacy">Privacy Policy</a></p>
     </div>
+    <p class="footer-credit">Concept design by Voronina Studio</p>
   </div>
 </footer>
 
@@ -69,6 +71,7 @@ const year = new Date().getFullYear();
     font-size: 0.875rem; color: var(--latte);
   }
   .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-credit { margin-top: 8px; font-size: 0.8125rem; color: #a8968a; letter-spacing: 0.02em; }
   @media (max-width: 899px) {
     .footer-top { grid-template-columns: 1fr 1fr; }
     .footer-brand { grid-column: 1 / -1; }

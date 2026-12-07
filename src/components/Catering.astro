@@ -3,27 +3,34 @@ import { Image } from 'astro:assets';
 import { ph } from '../data/placeholders';
 import cateringPhoto from '../assets/photos/catering.jpg';
 import { site } from '../data/site';
+import { cateringItems, shopNotice } from '../data/beans';
 ---
 <section id="catering" class="catering band-sand section" aria-labelledby="catering-title">
   <div class="container catering-grid">
     <div class="catering-copy">
       <p class="eyebrow" data-reveal>Office catering · Pearl District &amp; downtown</p>
       <h2 id="catering-title" class="h2" data-reveal style="--i:1">Coffee for your <em>morning meeting</em></h2>
-      <p class="lead" data-reveal style="--i:2">Order by 3 PM and we deliver the next morning, hot and on time, within two miles of the café.</p>
+      <p class="lead" data-reveal style="--i:2">Coffee boxes and pastry platters, delivered hot and on time within three miles of the café or ready to collect at the bar.</p>
+      <p class="catering-notice" data-reveal style="--i:2">{shopNotice}</p>
 
       <ul class="offers" role="list" data-reveal style="--i:3">
-        <li>
-          <div><h3>Traveler Coffee Box</h3><p>96 oz, serves 12. Cups, lids, oat milk, cream and sugar included.</p></div>
-          <p class="offer-price">$42</p>
-        </li>
-        <li>
-          <div><h3>Pastry Platter</h3><p>12 pieces from the morning bake. A gluten-free option is available.</p></div>
-          <p class="offer-price">$48</p>
-        </li>
+        {cateringItems.map((c) => (
+          <li>
+            <div><h3>{c.name}</h3><p>{c.desc}</p></div>
+            <form class="offer-buy" id={`buy-${c.id}`} data-add-to-cart data-id={c.id} aria-label={`Add ${c.name} to cart`}>
+              <input type="hidden" name="size" value="each" />
+              <p class="offer-price">${c.price}</p>
+              <button class="btn btn-dark btn-sm offer-add" type="submit" data-add-label>
+                <span data-add-text>Add to cart</span>
+              </button>
+            </form>
+          </li>
+        ))}
       </ul>
 
-      <div data-reveal style="--i:4">
-        <button class="btn btn-dark" type="button" data-open-dialog="catering-dialog" aria-haspopup="dialog">
+      <div class="catering-more" data-reveal style="--i:4">
+        <p>Feeding more than 24, or need a custom spread?</p>
+        <button class="btn btn-outline-dark" type="button" data-open-dialog="catering-dialog" aria-haspopup="dialog">
           Plan a catering order <span class="btn-arrow" aria-hidden="true">→</span>
         </button>
       </div>
@@ -53,7 +60,7 @@ import { site } from '../data/site';
         <div class="field">
           <label for="cat-date">Event date</label>
           <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose an event date from the earliest day shown." aria-describedby="cat-date-hint cat-date-error" />
-          <p class="field-hint" id="cat-date-hint">Order by 3 PM for the next day.</p>
+          <p class="field-hint" id="cat-date-hint">24h minimum notice required.</p>
           <p class="field-error" id="cat-date-error" aria-live="polite"></p>
         </div>
         <div class="field">
@@ -100,7 +107,7 @@ import { site } from '../data/site';
   initForms();
   initDialogs();
   import { lockDateInput } from '../scripts/dates';
-  // Same cut-off as pickup: order by 3 PM (Portland) for the next day.
+  // Same rule as shop orders: 24 hours' minimum notice.
   const d = document.querySelector<HTMLInputElement>('[data-cat-date]');
   if (d) lockDateInput(d, 365);
 </script>
@@ -117,6 +124,12 @@ import { site } from '../data/site';
   .offers h3 { font-size: 1.375rem; margin-bottom: 4px; }
   .offers p { color: #1f1510; }
   .offer-price { font-family: var(--serif); font-size: 1.5rem; }
+  .offers li { align-items: center; }
+  .offer-buy { display: grid; justify-items: end; gap: 8px; flex: none; }
+  .offer-add { min-width: 136px; }
+  .catering-notice { font-size: 0.9375rem; color: #1f1510; padding-left: 16px; border-left: 2px solid var(--espresso); }
+  .catering-more { display: grid; gap: 12px; justify-items: start; }
+  .catering-more p { color: #1f1510; }
   .catering-art { position: relative; }
   .catering-art-inner { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: #8f6440; }
   .catering-photo { position: absolute; inset: -8% 0; }
@@ -170,5 +183,8 @@ import { site } from '../data/site';
     .modal-grid { grid-template-columns: 1fr; }
     .modal-actions .btn, .catering-copy .btn { width: 100%; }
     .catering-copy > div:last-child { width: 100%; }
+    .offers li { flex-direction: column; align-items: stretch; }
+    .offer-buy { grid-template-columns: 1fr auto; align-items: center; justify-items: start; }
+    .catering-copy .offer-add { width: auto; }
   }
 </style>

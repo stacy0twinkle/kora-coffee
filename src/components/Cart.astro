@@ -1,7 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
-import { roasts, sizes, shop } from '../data/beans';
+import { roasts, sizes, shop, cateringItems, beansNotice } from '../data/beans';
 import { site } from '../data/site';
+import cateringPhoto from '../assets/photos/catering.jpg';
 
 // Catalog handed to the client script: names, prices, small thumbnails.
 const catalog = await Promise.all(
@@ -12,12 +13,24 @@ const catalog = await Promise.all(
       name: r.name,
       thumb: thumb.src,
       prices: { '12oz': r.price, '2lb': r.price2lb },
+      soldOut: r.status === 'archived',
     };
   }),
 );
+const cateringThumb = await getImage({ src: cateringPhoto, width: 160, height: 200, format: 'webp' });
+catalog.push(
+  ...cateringItems.map((c) => ({
+    id: c.id,
+    name: c.name,
+    thumb: cateringThumb.src,
+    prices: { each: c.price } as any,
+    soldOut: c.status === 'archived',
+  })),
+);
 const config = {
   catalog,
-  sizes: Object.fromEntries(sizes.map((z) => [z.id, z.label])),
+  sizes: { ...Object.fromEntries(sizes.map((z) => [z.id, z.label])), each: '' },
+  stockUrl: site.endpoints.stock,
   shippingFee: shop.shippingFee,
   freeShippingMin: shop.freeShippingMin,
   street: site.address.street,
@@ -43,15 +56,16 @@ const config = {
     </div>
 
     <div class="drawer-foot" data-cart-foot>
+      <p class="drawer-notice" data-drawer-notice>{beansNotice}</p>
       <fieldset class="ship-toggle">
         <legend class="sr-only">How to get your order</legend>
         <label class="ship-seg">
           <input type="radio" name="cart-ship" value="pickup" checked />
-          <span><span class="ship-seg-name">Local Pickup</span><span class="ship-seg-price">Free</span></span>
+          <span><span class="ship-seg-name">In-cafe Pickup</span><span class="ship-seg-price">Free</span></span>
         </label>
         <label class="ship-seg">
           <input type="radio" name="cart-ship" value="shipping" />
-          <span><span class="ship-seg-name">US Standard Shipping</span><span class="ship-seg-price" data-ship-seg-price>${shop.shippingFee}.00</span></span>
+          <span><span class="ship-seg-name" data-ship-seg-name>US Shipping</span><span class="ship-seg-price" data-ship-seg-price>${shop.shippingFee}.00</span></span>
         </label>
       </fieldset>
       <p class="ship-detail" data-ship-detail></p>
@@ -129,14 +143,14 @@ const config = {
         </div>
 
         <div class="field" data-pickup-field>
-          <label for="co-pickup-date">Pickup day</label>
-          <input class="input" type="date" id="co-pickup-date" name="pickupDate" data-msg="Choose a pickup day from the earliest date shown." aria-describedby="co-pickup-date-hint co-pickup-date-error" />
-          <p class="co-hint" id="co-pickup-date-hint">Order by 3 PM for next-morning pickup. Collect any time that day, 7 AM – 6 PM.</p>
+          <label for="co-pickup-date" data-day-label>Pickup day</label>
+          <input class="input" type="date" id="co-pickup-date" name="day" data-msg="Choose a day from the earliest date shown." aria-describedby="co-pickup-date-hint co-pickup-date-error" />
+          <p class="co-hint" id="co-pickup-date-hint" data-day-hint>24h minimum notice required.</p>
           <p class="field-error" id="co-pickup-date-error" aria-live="polite"></p>
         </div>
 
         <fieldset class="co-section" data-address-field hidden>
-          <legend class="co-legend">Shipping address</legend>
+          <legend class="co-legend" data-address-legend>Shipping address</legend>
           <div class="field">
             <label for="co-street">Street address</label>
             <input class="input" id="co-street" name="street" autocomplete="shipping street-address" data-addr data-msg="Enter a street address." aria-describedby="co-street-error" />
@@ -160,6 +174,8 @@ const config = {
             </div>
           </div>
         </fieldset>
+
+        <p class="co-stock-msg" role="alert" tabindex="-1" data-stock-msg hidden></p>
 
         <div class="co-pay">
           <p class="pay-line">
@@ -248,6 +264,9 @@ const config = {
   .drawer-count { font-family: var(--sans); font-size: 0.9375rem; color: var(--latte); font-weight: 500; }
   .drawer-body { overflow-y: auto; overscroll-behavior: contain; padding: 8px 32px; }
   .drawer-foot { display: grid; gap: 12px; padding: 24px 32px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--espresso-3); background: var(--espresso-2); }
+  .drawer-notice { font-size: 0.8125rem; color: var(--latte); padding: 10px 12px; border: 1px dashed var(--line-dark); border-radius: var(--r-sm); }
+  .cart-lines :global(li.is-soldout .line-name)::after { content: ' · Sold Out'; font-family: var(--sans); font-size: 0.8125rem; color: #f6b8a5; }
+  .co-stock-msg { padding: 12px 14px; border-radius: var(--r-sm); background: #fbe9e3; color: #8a2b15; font-size: 0.875rem; }
   .drawer-sums { display: grid; gap: 8px; margin: 0; }
   .drawer-sums .sum-row { color: var(--latte); }
   .drawer-sums .sum-total { color: var(--foam); padding-top: 10px; border-top: 1px solid var(--espresso-3); }

@@ -1,0 +1,19 @@
+---
+/**
+ * "Order Pickup ↗": daily café orders go to the POS (Toast, Square, Clover).
+ * With site.posOrderUrl set it is a plain external link; until then it opens
+ * the demo explainer modal (PosModal).
+ */
+import { site } from '../data/site';
+interface Props { class?: string; menuLink?: boolean }
+const { class: cls = 'btn btn-cream', menuLink = false } = Astro.props;
+---
+{site.posOrderUrl ? (
+  <a class={cls} href={site.posOrderUrl} target="_blank" rel="noopener noreferrer" data-menu-link={menuLink ? '' : undefined}>
+    Order Pickup <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+  </a>
+) : (
+  <button class={cls} type="button" aria-haspopup="dialog" aria-controls="pos-dialog" data-pos-open data-menu-link={menuLink ? '' : undefined}>
+    Order Pickup <span aria-hidden="true">↗</span>
+  </button>
+)}

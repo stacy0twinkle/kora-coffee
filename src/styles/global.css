@@ -303,3 +303,7 @@ input[type='date'].input::-webkit-calendar-picker-indicator { filter: invert(0.7
 /* Blurred preview behind lazy photos */
 .ph { background: var(--ph) center / cover no-repeat; }
 .ph > img { background: transparent; }
+
+/* Sold Out (product archived in Stripe or failed at checkout) */
+.btn.is-soldout, .btn:disabled.is-soldout { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+li.is-soldout img { filter: grayscale(0.6); opacity: 0.85; }

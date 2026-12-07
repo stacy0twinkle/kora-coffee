@@ -16,8 +16,9 @@ export const site = {
   timeZone: 'America/Los_Angeles',
   email: 'hello@kora-coffee.example',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=418+NW+11th+Ave+Portland+OR',
-  // Point this at an online-ordering provider when one exists.
-  orderUrl: '/#beans',
+  // Daily café pickup runs through the POS provider (Toast, Square or Clover).
+  // Leave empty to show the demo explainer modal instead.
+  posOrderUrl: '',
   social: [
     // ASSUMED handles: replace with the real profiles.
     { label: 'Instagram', href: 'https://www.instagram.com/' },
@@ -31,14 +32,19 @@ export const site = {
    * { form, submittedAt, ...fields }
    */
   endpoints: {
-    pickup: '',
     catering: '',
+    /**
+     * Stock check, e.g. a Cloudflare Pages Function that lists Stripe products.
+     * Must return JSON: { "soldOut": ["product-id", ...] }. Products that are
+     * archived in Stripe, or whose checkout session fails, show as Sold Out.
+     */
+    stock: '',
   },
 } as const;
 
-export const nav = [
-  { label: 'Menu', href: '/#menu' },
-  { label: 'Shop Beans', href: '/#beans' },
-  { label: 'Catering', href: '/#catering' },
-  { label: 'Visit', href: '/#visit' },
+export type Page = 'home' | 'shop' | 'other';
+export const nav: { label: string; href: string; page: Page }[] = [
+  { label: 'Menu', href: '/#menu', page: 'home' },
+  { label: 'Catering & Beans', href: '/shop', page: 'shop' },
+  { label: 'Visit', href: '/#visit', page: 'other' },
 ];

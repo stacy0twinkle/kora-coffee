@@ -4,6 +4,7 @@ import '@fontsource-variable/playfair-display/wght-italic.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../styles/global.css';
 import { site } from '../data/site';
+import PosModal from '../components/PosModal.astro';
 
 interface Props {
   title: string;
@@ -50,6 +51,7 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <PosModal />
     <script>
       import '../scripts/motion';
       import { initCarousels } from '../scripts/carousel';

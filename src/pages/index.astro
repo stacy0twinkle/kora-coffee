@@ -4,25 +4,21 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Signature from '../components/Signature.astro';
 import Menu from '../components/Menu.astro';
-import Beans from '../components/Beans.astro';
-import Catering from '../components/Catering.astro';
+import ShopTeaser from '../components/ShopTeaser.astro';
 import Visit from '../components/Visit.astro';
 import Footer from '../components/Footer.astro';
-import Cart from '../components/Cart.astro';
 ---
 <Base
   title="Kora Coffee · Specialty coffee & micro-roastery in Portland, OR"
-  description="Single-origin espresso, ceremonial matcha and morning pastries in Portland’s Pearl District. Reserve fresh-roasted beans for in-store pickup or order office catering."
+  description="Single-origin espresso, ceremonial matcha and morning pastries in Portland’s Pearl District. Order café pickup, or shop whole bean coffee and office catering online."
 >
-  <Header />
+  <Header page="home" />
   <main id="main" tabindex="-1">
     <Hero />
     <Signature />
     <Menu />
-    <Beans />
-    <Catering />
+    <ShopTeaser />
     <Visit />
   </main>
   <Footer />
-  <Cart />
 </Base>

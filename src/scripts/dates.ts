@@ -1,7 +1,9 @@
-// Order cut-off: orders placed before 3 PM Portland time are ready (or
-// delivered) the next morning; later orders roll over one more day.
+// Advance orders need 24 hours' notice. The earliest pickup/delivery day is
+// the Portland calendar day of "now + 24h"; if that moment falls after the
+// café closes (6 PM), the earliest day moves to the next day.
 export const TZ = 'America/Los_Angeles';
-export const CUTOFF_HOUR = 15;
+export const NOTICE_HOURS = 24;
+export const CLOSE_HOUR = 18;
 
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 const hourIn = (d: Date) =>
@@ -9,9 +11,9 @@ const hourIn = (d: Date) =>
 
 /** Earliest pickup/delivery day as a Date at noon UTC of that calendar day. */
 export function earliestDay(now = new Date()): Date {
-  const [y, m, d] = ymd(now).split('-').map(Number);
-  const days = hourIn(now) < CUTOFF_HOUR ? 1 : 2;
-  return new Date(Date.UTC(y, m - 1, d + days, 12));
+  const ready = new Date(now.getTime() + NOTICE_HOURS * 36e5);
+  const [y, m, d] = ymd(ready).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + (hourIn(ready) >= CLOSE_HOUR ? 1 : 0), 12));
 }
 
 /** yyyy-mm-dd for a Date built by earliestDay (calendar date, no shifting). */

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { roasts, sizes, grinds } from '../data/beans';
+import { roasts, sizes, grinds, beansNotice } from '../data/beans';
 
 import { ph } from '../data/placeholders';
 ---
@@ -10,6 +10,7 @@ import { ph } from '../data/placeholders';
       <p class="eyebrow" data-reveal>Take-home beans · Roasted Tuesday &amp; Friday</p>
       <h2 id="beans-title" class="h2" data-reveal style="--i:1">Brew Kora <em>at home.</em></h2>
       <p class="lead" data-reveal style="--i:2">We roast in 12 kg batches on the same block as the café. Every bag carries its roast date and is sold within ten days of it.</p>
+      <p class="beans-notice" data-reveal style="--i:3">{beansNotice}</p>
     </header>
 
     <ul id="bags-list" class="bag-grid carousel" role="list" aria-label="Roasts to take home" tabindex="0">
@@ -61,6 +62,7 @@ import { ph } from '../data/placeholders';
 </section>
 
 <style>
+  .beans-notice { font-size: 0.9375rem; color: var(--latte); padding-left: 16px; border-left: 2px solid var(--caramel); max-width: 40em; }
   .beans { overflow: hidden; }
   .beans .h2 em { color: #f3d7b4; }
 

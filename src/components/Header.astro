@@ -1,13 +1,17 @@
 ---
-import { site, nav } from '../data/site';
+import { site, nav, type Page } from '../data/site';
+import PosButton from './PosButton.astro';
+interface Props { page?: Page }
+const { page = 'other' } = Astro.props;
+const showCart = page === 'shop';
 ---
-<header class="site-header" data-header>
+<header class:list={["site-header", { "is-solid": page === "shop" }]} data-header>
   <div class="header-bar">
     <a class="wordmark" href="/" aria-label="Kora Coffee, home">Kora Coffee</a>
 
     <nav class="nav-desktop" aria-label="Primary">
       <ul role="list">
-        {nav.map((item) => <li><a class="nav-link" href={item.href}>{item.label}</a></li>)}
+        {nav.map((item) => <li><a class="nav-link" href={item.href} aria-current={item.page !== 'other' && item.page === page ? 'page' : undefined}>{item.label}</a></li>)}
       </ul>
     </nav>
 
@@ -16,11 +20,11 @@ import { site, nav } from '../data/site';
         <span class="status-dot" aria-hidden="true"></span>
         <span data-status-text>Open Today · {site.hours.label}</span>
       </p>
-      <a class="btn btn-cream btn-sm header-cta" href={site.orderUrl}>Order Ahead</a>
-      <button class="cart-toggle" type="button" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Open cart, empty" data-cart-toggle>
+      <PosButton class="btn btn-cream btn-sm header-cta" />
+      {showCart && <button class="cart-toggle" type="button" aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="Open cart, empty" data-cart-toggle>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5.5 8h13l-1 12.5h-11L5.5 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
         <span class="cart-badge" data-cart-count hidden>0</span>
-      </button>
+      </button>}
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="sr-only" data-menu-label>Open menu</span>
         <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
@@ -31,7 +35,7 @@ import { site, nav } from '../data/site';
   <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
     <nav aria-label="Mobile">
       <ul role="list">
-        {nav.map((item, i) => <li style={`--i:${i}`}><a href={item.href} data-menu-link>{item.label}</a></li>)}
+        {nav.map((item, i) => <li style={`--i:${i}`}><a href={item.href} data-menu-link aria-current={item.page !== 'other' && item.page === page ? 'page' : undefined}>{item.label}</a></li>)}
       </ul>
     </nav>
     <div class="mobile-menu-foot">
@@ -39,7 +43,7 @@ import { site, nav } from '../data/site';
         <span class="status-dot" aria-hidden="true"></span>
         <span data-status-text>Open Today · {site.hours.label}</span>
       </p>
-      <a class="btn btn-cream" href={site.orderUrl} data-menu-link>Order Ahead</a>
+      <PosButton class="btn btn-cream" menuLink />
       <p class="mobile-address">{site.address.street}, {site.address.district}</p>
     </div>
   </div>
@@ -117,6 +121,7 @@ import { site, nav } from '../data/site';
     color: var(--foam);
     transition: background-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out), border-color 0.5s;
   }
+  .site-header.is-solid .header-bar,
   .site-header.is-scrolled .header-bar,
   .site-header.menu-open .header-bar {
     background: rgba(24, 17, 13, 0.86);
@@ -138,6 +143,12 @@ import { site, nav } from '../data/site';
   @media (hover: hover) and (pointer: fine) {
     .nav-link:hover { color: var(--foam); background: rgba(253, 251, 247, 0.08); }
   }
+  .nav-link[aria-current='page'] { color: var(--foam); }
+  .nav-link[aria-current='page']::after {
+    content: ''; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--caramel); transform: translateX(-50%);
+  }
+  .mobile-menu nav a[aria-current='page'] { color: var(--caramel); }
   .header-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
 
   .status-pill {
@@ -209,7 +220,7 @@ import { site, nav } from '../data/site';
     border-bottom: 1px solid var(--espresso-3);
   }
   .mobile-menu-foot { display: grid; gap: 16px; margin-top: 48px; }
-  .mobile-menu-foot .btn { width: 100%; }
+  .mobile-menu-foot :global(.btn) { width: 100%; }
   .mobile-menu-foot .status-pill { justify-self: start; }
   .mobile-address { color: var(--latte); font-size: 0.9375rem; }
 
@@ -222,7 +233,7 @@ import { site, nav } from '../data/site';
     .menu-toggle { display: inline-flex; }
   }
   @media (max-width: 479px) {
-    .header-cta { display: none; }
+    :global(.header-cta) { display: none; }
     .wordmark { font-size: 1rem; letter-spacing: 0.22em; }
   }
 </style>

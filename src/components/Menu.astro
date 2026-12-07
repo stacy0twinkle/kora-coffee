@@ -1,5 +1,7 @@
 ---
 import { menu, tagLabels, formatPrice } from '../data/menu';
+import PosButton from './PosButton.astro';
+const posNote = 'Fresh coffee, croissants & sandwiches ready in 10–15 mins via Toast.';
 ---
 <section id="menu" class="menu band-oat section" aria-labelledby="menu-title">
   <div class="container">
@@ -8,6 +10,10 @@ import { menu, tagLabels, formatPrice } from '../data/menu';
         <p class="eyebrow" data-reveal>The menu · Served 7 AM – 6 PM</p>
         <h2 id="menu-title" class="h2" data-reveal style="--i:1">Coffee, matcha <em>&amp; bakery</em></h2>
         <p class="lead" data-reveal style="--i:2">Oat milk is free on every drink. Pastries come out of the oven at 7 and again at 10.</p>
+        <div class="menu-order" data-reveal style="--i:3">
+          <PosButton class="btn btn-dark" />
+          <p class="menu-order-note">{posNote}</p>
+        </div>
       </header>
 
       <div class="tabs" role="tablist" aria-label="Menu categories" data-tabs data-reveal style="--i:3">
@@ -66,6 +72,11 @@ import { menu, tagLabels, formatPrice } from '../data/menu';
         Gluten-free items are made without gluten but are not certified. Ask the bar for full ingredient lists.
       </p>
     </footer>
+
+    <div class="menu-order menu-order-end">
+      <PosButton class="btn btn-dark" />
+      <p class="menu-order-note">{posNote}</p>
+    </div>
   </div>
 </section>
 
@@ -119,6 +130,13 @@ import { menu, tagLabels, formatPrice } from '../data/menu';
   .menu .h2 em { color: var(--mocha); }
   .menu-top { display: flex; align-items: end; justify-content: space-between; gap: 48px; flex-wrap: wrap; margin-bottom: 64px; }
   .menu-top .section-head { margin-bottom: 0; }
+  .menu-order { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-top: 28px; }
+  .menu-order-note { font-size: 0.9375rem; color: var(--mocha); max-width: 36ch; }
+  .menu-order-end { justify-content: center; margin: 48px 0 0; padding: 32px; border-radius: var(--r-md); background: var(--foam); }
+  @media (max-width: 599px) {
+    .menu-order .btn { width: 100%; }
+    .menu-order-end { justify-content: start; }
+  }
 
   .tabs {
     position: relative; display: inline-flex; gap: 4px; padding: 6px;

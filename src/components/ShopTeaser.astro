@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import bagPhoto from '../assets/photos/bag-ethiopia.jpg';
+import cateringPhoto from '../assets/photos/catering.jpg';
+
+---
+<section id="order-ahead" class="teaser band-espresso section" aria-labelledby="teaser-title">
+  <div class="container teaser-grid">
+    <div class="teaser-copy">
+      <p class="eyebrow" data-reveal>Order ahead · Paid online</p>
+      <h2 id="teaser-title" class="h2" data-reveal style="--i:1">Whole bean coffee <em>&amp; office catering</em></h2>
+      <p class="lead" data-reveal style="--i:2">Take Kora home in 12 oz or 2 lb bags, ground to order, or book a coffee box and pastry platter for your next meeting.</p>
+      <p class="teaser-note" data-reveal style="--i:3">Beans ship nationwide in 1–2 business days or are free to collect at the café. Catering needs 24 hours’ notice. Paid securely via Stripe.</p>
+      <div class="teaser-ctas" data-reveal style="--i:4">
+        <a class="btn btn-cream" href="/shop">Shop whole bean coffee <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-glass" href="/shop#catering">Plan office catering</a>
+      </div>
+    </div>
+
+    <div class="teaser-art" data-reveal="mask" style="--i:1">
+      <a class="teaser-tile tile-a" href="/shop" tabindex="-1" aria-hidden="true">
+        <Image src={bagPhoto} alt="" widths={[320, 560, 800]} sizes="(max-width: 899px) 45vw, 300px" />
+      </a>
+      <a class="teaser-tile tile-b" href="/shop#catering" tabindex="-1" aria-hidden="true">
+        <Image src={cateringPhoto} alt="" widths={[320, 560, 800]} sizes="(max-width: 899px) 45vw, 300px" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(48px, 7vw, 112px); align-items: center; }
+  .teaser-copy { display: grid; gap: 24px; justify-items: start; }
+  .teaser .h2 em { color: #f3d7b4; }
+  .teaser-note { font-size: 0.9375rem; color: var(--latte); padding-left: 16px; border-left: 2px solid var(--caramel); }
+  .teaser-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .teaser-art { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .teaser-tile { display: block; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: #2a1f18; }
+  .tile-b { margin-top: 48px; }
+  .teaser-tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-apple); }
+  @media (hover: hover) and (pointer: fine) {
+    .teaser-tile:hover :global(img) { transform: scale(1.03); }
+  }
+  @media (max-width: 899px) {
+    .teaser-grid { grid-template-columns: 1fr; }
+    .teaser-art { order: -1; }
+  }
+  @media (max-width: 559px) {
+    .teaser-ctas { width: 100%; }
+    .teaser-ctas .btn { width: 100%; }
+    .tile-b { margin-top: 32px; }
+  }
+</style>

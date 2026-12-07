@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Beans from '../components/Beans.astro';
+import Catering from '../components/Catering.astro';
+import Footer from '../components/Footer.astro';
+import Cart from '../components/Cart.astro';
+
+---
+<Base
+  title="Catering & Beans · Kora Coffee, Portland"
+  description="Order Kora whole bean coffee and office catering boxes ahead, paid securely online. Local delivery or pickup at the café in Portland’s Pearl District."
+>
+  <Header page="shop" />
+  <main id="main" tabindex="-1">
+    <section class="shop-head band-oat" aria-labelledby="shop-title">
+      <div class="container shop-head-grid">
+        <div class="shop-head-copy">
+          <p class="eyebrow" data-reveal>Catering &amp; Beans · Advance orders</p>
+          <h1 id="shop-title" class="display shop-title" data-reveal style="--i:1">Order ahead, <em>paid online.</em></h1>
+          <p class="lead" data-reveal style="--i:2">Fresh-roasted whole bean coffee and office catering boxes, ready for local delivery or pickup at the café.</p>
+          <nav class="shop-jump" aria-label="On this page" data-reveal style="--i:3">
+            <a class="btn btn-dark btn-sm" href="#beans">Whole bean coffee</a>
+            <a class="btn btn-outline-dark btn-sm" href="#catering">Office catering</a>
+          </nav>
+        </div>
+        <dl class="shop-notice" aria-label="How orders work" data-reveal style="--i:2">
+          <div><dt>Whole bean coffee</dt><dd>Ships within 1–2 business days. Nationwide US shipping or free in-cafe pickup.</dd></div>
+          <div><dt>Office catering</dt><dd>24h minimum notice required. Local delivery or in-cafe pickup.</dd></div>
+          <div><dt>Payment</dt><dd>Paid securely via Stripe.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <Beans />
+    <Catering />
+  </main>
+  <Footer />
+  <Cart />
+</Base>
+
+<style>
+  .shop-head { padding-top: clamp(140px, 16vw, 200px); padding-bottom: clamp(56px, 7vw, 96px); }
+  .shop-head-grid { display: grid; grid-template-columns: 7fr 4fr; gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .shop-head-copy { display: grid; gap: 24px; justify-items: start; }
+  .shop-title { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -0.02em; }
+  .shop-title em { color: #7a4f33; }
+  .shop-jump { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .shop-notice { display: grid; margin: 0; border-top: 1px solid var(--line-light); }
+  .shop-notice div { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line-light); }
+  .shop-notice dt { font-family: var(--serif); font-size: 1.125rem; color: var(--espresso); }
+  .shop-notice dd { margin: 0; font-size: 0.9375rem; color: var(--mocha); }
+  @media (max-width: 899px) {
+    .shop-head-grid { grid-template-columns: 1fr; align-items: start; }
+  }
+  @media (max-width: 559px) {
+    .shop-jump { width: 100%; }
+    .shop-jump .btn { flex: 1 1 auto; }
+  }
+</style>

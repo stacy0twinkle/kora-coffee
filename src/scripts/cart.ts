@@ -5,9 +5,9 @@ import { earliestDay, longDay, lockDateInput } from './dates';
  * for: "Continue to Payment" simulates the hand-off to Stripe Checkout and
  * shows a confirmation. On launch it redirects to the client's Stripe/Square.
  */
-type SizeId = '12oz' | '2lb';
-interface Product { id: string; name: string; thumb: string; prices: Record<SizeId, number> }
-interface Config { catalog: Product[]; sizes: Record<SizeId, string>; shippingFee: number; freeShippingMin: number; street: string }
+type SizeId = '12oz' | '2lb' | 'each';
+interface Product { id: string; name: string; thumb: string; prices: Partial<Record<SizeId, number>>; soldOut?: boolean }
+interface Config { catalog: Product[]; sizes: Record<SizeId, string>; shippingFee: number; freeShippingMin: number; street: string; stockUrl?: string }
 type Ship = 'pickup' | 'shipping';
 interface Line { key: string; id: string; size: SizeId; grind: string; qty: number }
 
@@ -29,18 +29,51 @@ export function initCart() {
   let lines: Line[] = [];
   try { lines = JSON.parse(localStorage.getItem(STORE_KEY) || '[]').filter((l: Line) => product(l.id)); } catch { lines = []; }
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(lines)); } catch { /* private mode */ } };
-  const unit = (l: Line) => product(l.id).prices[l.size];
+  const unit = (l: Line) => product(l.id).prices[l.size] ?? 0;
+  const lineMeta = (l: Line) => [cfg.sizes[l.size], l.grind].filter(Boolean).join(' · ');
   const count = () => lines.reduce((n, l) => n + l.qty, 0);
   const subtotal = () => lines.reduce((n, l) => n + unit(l) * l.qty, 0);
+  // ---------- Availability ----------
+  // A product is Sold Out when it is archived in Stripe (build data or the
+  // stock endpoint) or when a checkout attempt for it comes back with an error.
+  // Demo switches: ?soldout=id1,id2 marks products sold out on load;
+  // ?stripe_error=1 makes the next checkout fail for the first bag in the cart.
+  const params = new URLSearchParams(location.search);
+  const soldOut = new Set<string>(cfg.catalog.filter((p) => p.soldOut).map((p) => p.id));
+  (params.get('soldout') || '').split(',').map((x) => x.trim()).filter((x) => product(x)).forEach((x) => soldOut.add(x));
+  let demoStripeError = params.get('stripe_error') === '1';
+
+  async function fetchSoldOut(): Promise<string[]> {
+    if (!cfg.stockUrl) return [];
+    try {
+      const res = await fetch(cfg.stockUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data?.soldOut) ? data.soldOut.filter((x: unknown) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
   let ship: Ship = 'pickup';
   try { if (localStorage.getItem(SHIP_KEY) === 'shipping') ship = 'shipping'; } catch { /* ignore */ }
   const shipFee = () => (ship === 'shipping' && subtotal() < cfg.freeShippingMin ? cfg.shippingFee : 0);
   const total = () => subtotal() + shipFee();
-  const shipName = () => (ship === 'shipping' ? 'US Standard Shipping' : 'Local Pickup');
-  const shipMeta = () =>
-    ship === 'shipping'
-      ? `Order by 3 PM PT and it ships the next morning, ${longDay(earliestDay())}.`
-      : `Collect at ${cfg.street} from ${longDay(earliestDay())} morning (order by 3 PM). Pick your day at checkout.`;
+  const hasCatering = () => lines.some((l) => l.size === 'each');
+  const deliveryName = () => (hasCatering() ? 'Local Delivery' : 'US Shipping');
+  const shipName = () => (ship === 'shipping' ? deliveryName() : 'In-cafe Pickup');
+  const shipMeta = () => {
+    if (!hasCatering()) {
+      return ship === 'shipping'
+        ? 'Nationwide US shipping. Ships within 1–2 business days.'
+        : `Free pickup at ${cfg.street}. Ready within 1–2 business days; we email you when it is.`;
+    }
+    return ship === 'shipping'
+      ? `Catering delivers within 3 miles of the café. 24h minimum notice: earliest ${longDay(earliestDay())}.`
+      : `Collect at ${cfg.street}, 7 AM – 6 PM. 24h minimum notice: earliest ${longDay(earliestDay())}.`;
+  };
+  const NOTICE_BEANS = 'Ships within 1–2 business days. Nationwide US shipping or free in-cafe pickup. Paid securely via Stripe.';
+  const NOTICE_CATERING = '24h minimum notice required. Local delivery or in-cafe pickup. Paid securely via Stripe.';
 
   // ---------- Elements ----------
   const drawer = document.querySelector<HTMLDialogElement>('[data-cart-drawer]')!;
@@ -55,8 +88,8 @@ export function initCart() {
   const payStatus = form.querySelector<HTMLElement>('[data-pay-status]')!;
   const addressField = form.querySelector<HTMLElement>('[data-address-field]')!;
   const addrInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-addr]'));
-  const pickupField = form.querySelector<HTMLElement>('[data-pickup-field]')!;
   const pickupDate = form.querySelector<HTMLInputElement>('#co-pickup-date')!;
+  const dayField = form.querySelector<HTMLElement>('[data-pickup-field]')!;
   lockDateInput(pickupDate);
   const stepPay = checkout.querySelector<HTMLElement>('[data-co-step="pay"]')!;
   const stepDone = checkout.querySelector<HTMLElement>('[data-co-step="done"]')!;
@@ -89,9 +122,9 @@ export function initCart() {
           <img class="line-thumb" src="${p.thumb}" alt="" width="64" height="80" loading="lazy" />
           <div>
             <p class="line-name">${esc(p.name)}</p>
-            <p class="line-meta">${cfg.sizes[l.size]} · ${esc(l.grind)} · ${money(unit(l))} each</p>
+            <p class="line-meta">${[lineMeta(l), `${money(unit(l))} each`].filter(Boolean).map(esc).join(' · ')}</p>
             <div class="line-controls">
-              <div class="qty" role="group" aria-label="Quantity for ${esc(p.name)}, ${cfg.sizes[l.size]}">
+              <div class="qty" role="group" aria-label="Quantity for ${esc([p.name, cfg.sizes[l.size]].filter(Boolean).join(', '))}">
                 <button type="button" data-qty="-1" aria-label="Decrease quantity"${l.qty <= 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
                 <output aria-live="polite">${l.qty}</output>
                 <button type="button" data-qty="1" aria-label="Increase quantity"${l.qty >= MAX_QTY ? ' disabled' : ''}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -113,14 +146,16 @@ export function initCart() {
     const free = sub >= cfg.freeShippingMin;
     drawer.querySelector('[data-ship-seg-price]')!.textContent = free ? 'Free' : money(cfg.shippingFee);
     drawer.querySelector('[data-ship-detail]')!.textContent = shipMeta();
+    drawer.querySelector('[data-drawer-notice]')!.textContent = hasCatering() ? NOTICE_CATERING : NOTICE_BEANS;
+    drawer.querySelector('[data-ship-seg-name]')!.textContent = deliveryName();
     const fs = drawer.querySelector<HTMLElement>('[data-free-ship]')!;
     fs.hidden = ship !== 'shipping';
     fs.querySelector('[data-free-ship-note]')!.textContent = free
-      ? 'Your order ships free.'
-      : `Add ${money(cfg.freeShippingMin - sub)} more for free US shipping.`;
+      ? `${hasCatering() ? 'Local delivery' : 'Shipping'} is free on this order.`
+      : `Add ${money(cfg.freeShippingMin - sub)} more for free ${hasCatering() ? 'local delivery' : 'US shipping'}.`;
     fs.querySelector<HTMLElement>('[data-free-bar]')!.style.width = `${Math.min(100, (sub / cfg.freeShippingMin) * 100)}%`;
     drawer.querySelector('[data-cart-subtotal]')!.textContent = money(sub);
-    drawer.querySelector('[data-cart-ship-label]')!.textContent = ship === 'shipping' ? 'Shipping' : 'Pickup';
+    drawer.querySelector('[data-cart-ship-label]')!.textContent = ship === 'shipping' ? (hasCatering() ? 'Delivery' : 'Shipping') : 'Pickup';
     drawer.querySelector('[data-cart-ship]')!.textContent = shipFee() ? money(shipFee()) : 'Free';
     drawer.querySelector('[data-cart-total]')!.textContent = money(total());
   }
@@ -139,7 +174,7 @@ export function initCart() {
         const p = product(l.id);
         return `<li>
           <span class="co-thumb"><img src="${p.thumb}" alt="" width="52" height="64" /><span class="co-qty" aria-label="Quantity ${l.qty}">${l.qty}</span></span>
-          <span><span class="co-name">${esc(p.name)}</span><br /><span class="co-meta">${cfg.sizes[l.size]} · ${esc(l.grind)}</span></span>
+          <span><span class="co-name">${esc(p.name)}</span>${lineMeta(l) ? `<br /><span class="co-meta">${esc(lineMeta(l))}</span>` : ''}</span>
           <span class="co-price">${money(unit(l) * l.qty)}</span>
         </li>`;
       })
@@ -149,18 +184,53 @@ export function initCart() {
   function renderCheckout() {
     checkout.querySelector('[data-co-lines]')!.innerHTML = summaryLines();
     checkout.querySelector('[data-co-subtotal]')!.textContent = money(subtotal());
-    checkout.querySelector('[data-co-ship-label]')!.textContent = ship === 'shipping' ? 'US Standard Shipping' : 'Local Pickup';
+    checkout.querySelector('[data-co-ship-label]')!.textContent = shipName();
     checkout.querySelector('[data-co-ship]')!.textContent = shipFee() ? money(shipFee()) : 'Free';
     checkout.querySelector('[data-co-total]')!.textContent = money(total());
     checkout.querySelector('[data-co-total-mini]')!.textContent = money(total());
     checkout.querySelector('[data-co-method-name]')!.textContent = `${shipName()} · ${shipFee() ? money(shipFee()) : 'Free'}`;
-    checkout.querySelector('[data-co-method-meta]')!.textContent = ship === 'shipping' ? shipMeta() : `Collect at ${cfg.street}, 7 AM – 6 PM.`;
+    const catering = hasCatering();
+    checkout.querySelector('[data-co-method-meta]')!.textContent = !catering
+      ? (ship === 'shipping' ? 'Nationwide. Ships within 1–2 business days.' : `Collect at ${cfg.street}. Ready within 1–2 business days.`)
+      : (ship === 'shipping' ? 'Within 3 miles of the café, delivered in the morning.' : `Collect at ${cfg.street}, 7 AM – 6 PM.`);
     payLabel.textContent = `Continue to Payment — ${money(total())}`;
     const shipping = ship === 'shipping';
     addressField.hidden = !shipping;
     addrInputs.forEach((i) => (i.required = shipping));
-    pickupField.hidden = shipping;
-    pickupDate.required = !shipping;
+    // A day is only chosen for catering (24h notice); beans ship or are ready in 1–2 business days.
+    dayField.hidden = !catering;
+    pickupDate.required = catering;
+    form.querySelector('[data-address-legend]')!.textContent = shipping && !catering ? 'Shipping address' : 'Delivery address';
+    form.querySelector('[data-day-label]')!.textContent = shipping ? 'Delivery day' : 'Pickup day';
+    form.querySelector('[data-day-hint]')!.textContent = shipping
+      ? '24h minimum notice required. Delivered in the morning, 7 – 11 AM.'
+      : '24h minimum notice required. Collect any time that day, 7 AM – 6 PM.';
+  }
+
+  /** Marks products Sold Out on the page and drops them from the cart. Returns removed names. */
+  function applySoldOut(ids: string[] = []): string[] {
+    ids.forEach((id) => product(id) && soldOut.add(id));
+    document.querySelectorAll<HTMLFormElement>('[data-add-to-cart]').forEach((f) => {
+      const id = f.dataset.id!;
+      if (!soldOut.has(id)) return;
+      const btn = (f.querySelector<HTMLButtonElement>('button[type="submit"]') ?? document.querySelector<HTMLButtonElement>(`button[form="${f.id}"]`));
+      if (btn && !btn.classList.contains('is-soldout')) {
+        btn.disabled = true;
+        btn.classList.add('is-soldout');
+        const text = btn.querySelector<HTMLElement>('[data-add-text]') ?? btn;
+        text.textContent = 'Sold Out';
+        btn.setAttribute('aria-label', `${product(id).name} is sold out`);
+      }
+      f.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type="hidden"]), select').forEach((el) => (el.disabled = true));
+      f.closest('li')?.classList.add('is-soldout');
+    });
+    const removed = lines.filter((l) => soldOut.has(l.id));
+    if (removed.length) {
+      lines = lines.filter((l) => !soldOut.has(l.id));
+      save();
+      renderDrawer();
+    }
+    return [...new Set(removed.map((l) => product(l.id).name))];
   }
 
   // ---------- Cart mutations ----------
@@ -171,7 +241,7 @@ export function initCart() {
     else lines.push({ key, id, size, grind, qty: 1 });
     save();
     renderDrawer(line ? undefined : key);
-    say(`Added ${product(id).name}, ${cfg.sizes[size]}, ${grind} to your cart. ${count()} in cart.`);
+    say(`Added ${[product(id).name, cfg.sizes[size], grind].filter(Boolean).join(', ')} to your cart. ${count()} in cart.`);
   }
 
   listEl.addEventListener('click', (e) => {
@@ -224,22 +294,22 @@ export function initCart() {
   // ---------- Product cards ----------
   document.querySelectorAll<HTMLFormElement>('[data-add-to-cart]').forEach((f) => {
     const id = f.dataset.id!;
-    const btn = document.querySelector<HTMLButtonElement>(`button[form="${f.id}"]`)!;
-    const linePrice = btn.querySelector<HTMLElement>('[data-line-price]')!;
+    const btn = (f.querySelector<HTMLButtonElement>('button[type="submit"]') ?? document.querySelector<HTMLButtonElement>(`button[form="${f.id}"]`))!;
+    const linePrice = btn.querySelector<HTMLElement>('[data-line-price]');
     const cardPrice = document.querySelector<HTMLElement>(`[data-card-price="${id}"]`);
+    const sizeOf = () => (f.elements.namedItem('size') as RadioNodeList | HTMLInputElement).value as SizeId;
     const sync = () => {
-      const size = (f.elements.namedItem('size') as RadioNodeList).value as SizeId;
-      const price = product(id).prices[size];
-      linePrice.textContent = `$${price}`;
+      const price = product(id).prices[sizeOf()] ?? 0;
+      if (linePrice) linePrice.textContent = `$${price}`;
       if (cardPrice) cardPrice.textContent = String(price);
     };
     f.addEventListener('change', sync);
     sync();
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const size = (f.elements.namedItem('size') as RadioNodeList).value as SizeId;
-      const grind = (f.elements.namedItem('grind') as HTMLSelectElement).value;
-      add(id, size, grind);
+      if (soldOut.has(id)) return;
+      const grind = (f.elements.namedItem('grind') as HTMLSelectElement | null)?.value ?? '';
+      add(id, sizeOf(), grind);
       btn.classList.add('is-added');
       setTimeout(() => btn.classList.remove('is-added'), 900);
       openDrawer(btn);
@@ -258,6 +328,8 @@ export function initCart() {
       form.classList.remove('is-busy');
       payBtn.classList.remove('is-busy', 'is-paid');
       renderCheckout();
+      showStockMsg([]);
+      payBtn.disabled = false;
       setSummary(false);
       checkout.showModal();
       lock(true);
@@ -323,7 +395,41 @@ export function initCart() {
     return `#${n}`;
   }
 
-  function submitOrder() {
+  const stockMsg = form.querySelector<HTMLElement>('[data-stock-msg]')!;
+  function showStockMsg(names: string[]) {
+    stockMsg.hidden = !names.length;
+    if (!names.length) return;
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    stockMsg.textContent = lines.length
+      ? `Sorry, ${list} just sold out and was removed from your order. Nothing was charged. Check the new total and continue.`
+      : `Sorry, ${list} just sold out and was removed from your order. Nothing was charged.`;
+  }
+
+  /** Before handing off to Stripe: re-check stock. Any failure marks the product Sold Out. */
+  async function verifyStock(): Promise<string[]> {
+    const ids = await fetchSoldOut();
+    if (demoStripeError && lines.length) {
+      demoStripeError = false; // one simulated failure per page load
+      ids.push(lines[0].id);
+    }
+    return applySoldOut(ids.filter((id) => lines.some((l) => l.id === id)));
+  }
+
+  async function submitOrder() {
+    form.classList.add('is-busy');
+    payBtn.classList.add('is-busy');
+    payLabel.textContent = 'Checking availability…';
+    const removed = await verifyStock();
+    if (removed.length) {
+      form.classList.remove('is-busy');
+      payBtn.classList.remove('is-busy');
+      renderCheckout();
+      showStockMsg(removed);
+      payBtn.disabled = !lines.length;
+      stockMsg.focus?.();
+      return;
+    }
+
     const name = form.querySelector<HTMLInputElement>('#co-name')!.value.trim();
     const email = form.querySelector<HTMLInputElement>('#co-email')!.value.trim();
     const shipping = ship === 'shipping';
@@ -333,8 +439,8 @@ export function initCart() {
     const fee = shipFee();
     const orderNo = nextOrderNo();
     const receipt = summaryLines();
-    const day = longDay(earliestDay());
-    const pickDay = longDay(new Date(`${pickupDate.value}T12:00:00Z`));
+    const catering = hasCatering();
+    const chosenDay = catering ? longDay(new Date(`${pickupDate.value}T12:00:00Z`)) : '';
 
     form.classList.add('is-busy');
     payBtn.classList.add('is-busy');
@@ -354,8 +460,11 @@ export function initCart() {
       checkout.querySelector('[data-done-lead]')!.textContent = `Order ${orderNo} is confirmed. A receipt is on its way to ${email}.`;
       checkout.querySelector('[data-done-order]')!.textContent = orderNo;
       checkout.querySelector('[data-done-method]')!.textContent = 'Stripe Checkout';
-      checkout.querySelector('[data-done-ship-label]')!.textContent = shipping ? `Shipping · ${fee ? money(fee) : 'Free'}` : 'Local Pickup · Free';
-      checkout.querySelector('[data-done-ship]')!.textContent = shipping ? `Ships ${day} to ${address}` : `${pickDay}, 7 AM – 6 PM · ${cfg.street}`;
+      const label = shipping ? (catering ? 'Local Delivery' : 'US Shipping') : 'In-cafe Pickup';
+      checkout.querySelector('[data-done-ship-label]')!.textContent = `${label} · ${fee ? money(fee) : 'Free'}`;
+      checkout.querySelector('[data-done-ship]')!.textContent = catering
+        ? (shipping ? `${chosenDay}, 7 – 11 AM · ${address}` : `${chosenDay}, 7 AM – 6 PM · ${cfg.street}`)
+        : (shipping ? `Ships within 1–2 business days to ${address}` : `Ready within 1–2 business days at ${cfg.street}. We’ll email you when it is.`);
       checkout.querySelector('[data-done-lines]')!.innerHTML = receipt;
       checkout.querySelector('[data-done-total]')!.textContent = money(paid);
 
@@ -379,4 +488,9 @@ export function initCart() {
   });
 
   renderDrawer();
+  applySoldOut();
+  fetchSoldOut().then((ids) => {
+    const removed = applySoldOut(ids);
+    if (removed.length) say(`${removed.join(', ')} sold out and was removed from your cart.`);
+  });
 }

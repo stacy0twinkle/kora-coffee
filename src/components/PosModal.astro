@@ -1,0 +1,57 @@
+---
+import { site } from '../data/site';
+---
+{!site.posOrderUrl && (
+  <dialog class="pos-modal on-light" id="pos-dialog" aria-labelledby="pos-title" aria-describedby="pos-body" data-pos-dialog>
+    <div class="pos-inner">
+      <p class="eyebrow pos-eyebrow">Café pickup</p>
+      <h2 id="pos-title" class="pos-title">POS Pickup Integration (Demo)</h2>
+      <p id="pos-body" class="pos-body">On your live website, this button links directly to your Toast, Square, or Clover online ordering page so daily coffee and food orders print straight to your barista’s screen.</p>
+      <button class="btn btn-dark pos-close" type="button" data-pos-close>Close</button>
+    </div>
+  </dialog>
+)}
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-pos-dialog]');
+  if (dialog) {
+    let opener: HTMLElement | null = null;
+    document.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-pos-open]');
+      if (!btn) return;
+      opener = btn;
+      // The mobile menu closes itself on link click; open after it has gone.
+      requestAnimationFrame(() => {
+        dialog.showModal();
+        document.documentElement.classList.add('has-modal');
+        dialog.querySelector<HTMLElement>('[data-pos-close]')!.focus();
+      });
+    });
+    dialog.querySelector('[data-pos-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('has-modal');
+      if (opener && opener.offsetParent !== null) opener.focus();
+      else document.querySelector<HTMLElement>('[data-header] [data-pos-open], [data-menu-toggle]')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .pos-modal {
+    width: min(520px, calc(100% - 32px)); max-height: calc(100svh - 32px);
+    margin: auto; padding: 0; border: 0; border-radius: var(--r-md);
+    background: var(--foam); color: var(--espresso);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6);
+  }
+  .pos-modal[open] { animation: pos-in 0.5s var(--ease-out) both; }
+  .pos-modal::backdrop { background: rgba(24, 17, 13, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  @keyframes pos-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .pos-inner { display: grid; gap: 16px; justify-items: start; padding: clamp(28px, 5vw, 48px); }
+  .pos-eyebrow { color: var(--mocha); }
+  .pos-title { font-size: clamp(1.625rem, 3vw, 2rem); }
+  .pos-body { color: var(--mocha); font-size: 1.0625rem; line-height: 1.65; }
+  .pos-close { margin-top: 8px; min-width: 140px; }
+  @media (max-width: 479px) { .pos-close { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .pos-modal[open] { animation: none; } }
+</style>
