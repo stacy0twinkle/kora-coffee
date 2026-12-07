@@ -13,7 +13,7 @@ export const roasts = [
     price: 21,
     price2lb: 48,
     photo: ethiopia,
-    alt: 'Plain white 12 oz coffee bag with a zip top',
+    alt: 'Kraft paper Kora Coffee bag of Ethiopia Yirgacheffe beans on a cafe counter',
   },
   {
     id: 'house-espresso',
@@ -24,7 +24,7 @@ export const roasts = [
     price: 18,
     price2lb: 40,
     photo: espresso,
-    alt: 'Plain matte black 12 oz coffee bag with a zip top',
+    alt: 'Dark brown Kora Coffee bag of House Espresso Blend beans on a cafe table',
   },
   {
     id: 'colombia-huila-decaf',
@@ -35,7 +35,7 @@ export const roasts = [
     price: 19,
     price2lb: 43,
     photo: decaf,
-    alt: 'Plain kraft paper 12 oz coffee bag with a zip top',
+    alt: 'Black Kora Coffee bag of Colombia Huila Decaf beans on a cafe table',
   },
 ];
 
