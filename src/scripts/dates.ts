@@ -19,3 +19,24 @@ export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export const longDay = (d: Date) =>
   d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/**
+ * Locks a date input to the earliest orderable day: sets min/max, fills in
+ * the earliest day by default and, because the iOS date picker ignores
+ * `min`, moves any earlier choice forward to the earliest day.
+ */
+export function lockDateInput(input: HTMLInputElement, daysAhead = 30) {
+  const first = earliestDay();
+  input.min = isoDay(first);
+  input.max = isoDay(new Date(first.getTime() + daysAhead * 864e5));
+  input.defaultValue = input.min; // survives form.reset()
+  if (!input.value || input.value < input.min) input.value = input.min;
+  const clamp = () => {
+    if (input.value && input.value < input.min) {
+      input.value = input.min;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+  input.addEventListener('change', clamp);
+  input.addEventListener('blur', clamp);
+}

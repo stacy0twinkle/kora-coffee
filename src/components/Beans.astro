@@ -148,19 +148,13 @@ import { ph } from '../data/placeholders';
 
 <script>
   import { initForms } from '../scripts/forms';
-  import { earliestDay, isoDay } from '../scripts/dates';
+  import { lockDateInput } from '../scripts/dates';
   initForms();
 
   // Date limits: order by 3 PM (Portland) for the next morning. The earliest
   // day is filled in by default; past and too-early days are blocked.
   const date = document.querySelector<HTMLInputElement>('[data-pickup-date]');
-  if (date) {
-    const first = earliestDay();
-    date.min = isoDay(first);
-    date.max = isoDay(new Date(first.getTime() + 30 * 864e5));
-    date.defaultValue = date.min; // survives form.reset()
-    if (!date.value || date.value < date.min) date.value = date.min;
-  }
+  if (date) lockDateInput(date);
 
   // "Reserve this roast" preselects the roast in the form.
   const roastSelect = document.querySelector<HTMLSelectElement>('#pickup-roast');

@@ -52,7 +52,8 @@ import { site } from '../data/site';
       <div class="modal-grid">
         <div class="field">
           <label for="cat-date">Event date</label>
-          <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose the event date." aria-describedby="cat-date-error" />
+          <input class="input" type="date" id="cat-date" name="eventDate" required data-cat-date data-error="cat-date-error" data-msg="Choose an event date from the earliest day shown." aria-describedby="cat-date-hint cat-date-error" />
+          <p class="field-hint" id="cat-date-hint">Order by 3 PM for the next day.</p>
           <p class="field-error" id="cat-date-error" aria-live="polite"></p>
         </div>
         <div class="field">
@@ -98,12 +99,15 @@ import { site } from '../data/site';
   import { initForms, initDialogs } from '../scripts/forms';
   initForms();
   initDialogs();
+  import { lockDateInput } from '../scripts/dates';
+  // Same cut-off as pickup: order by 3 PM (Portland) for the next day.
   const d = document.querySelector<HTMLInputElement>('[data-cat-date]');
-  if (d) d.min = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(Date.now() + 864e5));
+  if (d) lockDateInput(d, 365);
 </script>
 
 <style>
   .catering { overflow: hidden; }
+  .field-hint { margin-top: 6px; font-size: 0.875rem; color: var(--mocha); }
   .catering-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(48px, 7vw, 112px); align-items: center; }
   .catering-copy { display: grid; gap: 24px; justify-items: start; }
   .catering .h2 em { color: #3a2418; }
