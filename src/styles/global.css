@@ -196,7 +196,7 @@ p { text-wrap: pretty; }
 }
 
 /* ---------- Forms ---------- */
-.field { display: grid; gap: var(--s2); }
+.field { align-content: start; display: grid; gap: var(--s2); }
 .field label, .field legend {
   font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em;
 }
@@ -221,6 +221,11 @@ select.input {
 }
 select.input option { background: var(--espresso); color: var(--foam); }
 textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
+/* One height for every single-line field, so a date sits level with a text box on
+   every browser (Chrome on Windows, Safari on iPhone render dates shorter/taller). */
+input.input, select.input { height: 56px; min-height: 56px; line-height: 1.25; }
+input[type='date'].input { display: flex; align-items: center; }
+input[type='date'].input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input[type='date'].input::-webkit-calendar-picker-indicator { filter: invert(0.75) sepia(0.4); cursor: pointer; }
 .field-error { font-size: 0.875rem; color: #f6b8a5; min-height: 0; }
 .field-error:empty { display: none; }
