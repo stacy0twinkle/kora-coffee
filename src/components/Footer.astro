@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
           <li>{site.address.street}</li>
           <li>{site.address.city}, {site.address.region}</li>
           <li>{site.hours.days}, {site.hours.label}</li>
-          <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="link" href={`mailto:${site.email}`}>{site.email.split('@')[0]}@<wbr /><span class="nowrap">{site.email.split('@')[1]}</span></a></li>
         </ul>
       </div>
 
@@ -71,12 +71,37 @@ const year = new Date().getFullYear();
     font-size: 0.875rem; color: var(--latte);
   }
   .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  .nowrap { white-space: nowrap; }
   .footer-credit { margin-top: 8px; font-size: 0.8125rem; color: #a8968a; letter-spacing: 0.02em; }
-  @media (max-width: 899px) {
-    .footer-top { grid-template-columns: 1fr 1fr; }
-    .footer-brand { grid-column: 1 / -1; }
+  /* The whole footer fits one screen: spacing and the big wordmark scale with screen height. */
+  .site-footer { padding-top: clamp(40px, 9svh, 128px); padding-bottom: clamp(16px, 3svh, 32px); }
+  .footer-word { font-size: clamp(4rem, min(30vw, calc(100svh - 460px)), 26rem); margin: clamp(16px, 4svh, 64px) 0 clamp(8px, 2svh, 24px); }
+  @media (hover: hover) and (pointer: fine) {
+    .footer-col a, .footer-bottom a { min-height: 34px; }
   }
-  @media (max-width: 479px) {
-    .footer-top { grid-template-columns: 1fr; }
+  @media (max-height: 620px) and (min-width: 900px) {
+    .footer-word { display: none; }
+    .footer-bottom { margin-top: 32px; }
+  }
+  @media (max-width: 899px) {
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 24px 32px; }
+    .footer-brand { grid-column: 1 / -1; }
+    nav.footer-col { grid-row: span 2; }
+    .footer-word { font-size: clamp(4rem, 26vw, 10rem); }
+  }
+  @media (max-width: 559px) {
+    .footer-word { display: none; }
+    .footer-bottom { margin-top: 24px; flex-direction: column; gap: 0; }
+    .site-footer { padding-top: 24px; }
+    .footer-mark { display: none; } /* the fixed header already shows the name */
+    .footer-top { gap: 20px 16px; }
+    .footer-brand { gap: 10px; }
+    .footer-mark { font-size: 1.25rem; }
+    .footer-col { font-size: 0.9375rem; }
+    .footer-col h3 { margin-bottom: 4px; }
+    .footer-col a { min-height: 36px; }
+    .footer-col li:not(:has(a)) { padding-block: 2px; }
+    .footer-bottom { font-size: 0.8125rem; padding-top: 12px; }
+    .footer-bottom a { min-height: 32px; }
   }
 </style>
