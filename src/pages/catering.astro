@@ -48,6 +48,14 @@ import cateringPhoto from '../assets/photos/catering.jpg';
   .cat-notice dd { margin: 0; color: var(--mocha); }
   .cat-photo { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: #8f6440; }
   .cat-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Desktop and laptop: the whole first block (heading to button, and the photo) fits one screen. */
+  @media (min-width: 900px) {
+    .cat-head { padding-top: clamp(88px, 15svh, 128px); padding-bottom: clamp(32px, 6svh, 96px); }
+    .cat-title { font-size: clamp(2.5rem, min(6vw, 9.5svh), 5rem); }
+    .cat-head-copy { gap: clamp(12px, 2.6svh, 24px); }
+    .cat-notice div { padding-block: clamp(6px, 1.3svh, 12px); }
+    .cat-photo { aspect-ratio: auto; height: clamp(300px, calc(100svh - 150px), 620px); }
+  }
   @media (max-width: 899px) {
     .cat-head-grid { grid-template-columns: 1fr; }
     .cat-photo { aspect-ratio: 4 / 3; }

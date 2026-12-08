@@ -21,7 +21,13 @@ function initReveals() {
     },
     { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
   );
-  items.forEach((el) => io.observe(el));
+  items.forEach((el) => {
+    // Anything already on the first screen at load shows right away,
+    // even at the very bottom edge; the rest reveals on scroll.
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+    else io.observe(el);
+  });
 }
 
 /**
